@@ -40,8 +40,9 @@ def main():
         ["ffmpeg", "-i", args.mp4, "-af", "ebur128=peak=true", "-f", "null", "-"],
         capture_output=True, text=True,
     ).stderr
-    m_i = re.search(r"I:\s+([-\d.]+)\s+LUFS", eb)
-    m_p = re.search(r"Peak:\s+([-\d.]+)\s+dBFS", eb)
+    summary = eb.split("Summary:")[-1]
+    m_i = re.search(r"I:\s+([-\d.]+)\s+LUFS", summary)
+    m_p = re.search(r"Peak:\s+([-\d.]+)\s+dBFS", summary)
     lufs = m_i.group(1) if m_i else "?"
     peak = m_p.group(1) if m_p else "?"
     print(f"AUDIO   : I={lufs} LUFS | Peak={peak} dBFS")
