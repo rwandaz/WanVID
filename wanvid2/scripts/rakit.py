@@ -357,7 +357,7 @@ class Langkah:
     masuk: arah datang bagian baru ('atas','kiri','kanan','depan','skala').  selamat=True untuk penutup."""
     def __init__(self, teks, kam=None, baru=(), label=None, sorot=(), tampil=None, sembunyi=(),
                  gerak=None, masuk="atas", selamat=False, lantai_emas=False, sfx=None, dengung=False,
-                 bangun="auto", lama_bangun=1.0, fokus=None, zoom=1.0, sendiri=0, muncul=None, outro=False):
+                 bangun="auto", lama_bangun=1.4, fokus=None, zoom=1.0, sendiri=0, muncul=None, outro=False):
         # fyp5: tandai SATU kata kunci per kalimat dengan *bintang* -> kotak kuning di caption
         self.teks = teks; self.frasa_asli = [f.strip() for f in teks.split("|") if f.strip()]
         self.frasa = [f.replace("*", "") for f in self.frasa_asli]
@@ -402,17 +402,17 @@ class Ctx:
     def tembus(self, *nama, kadar=0.8):
         """Mode x-ray: bagian jadi tembus pandang (kaca/hantu) dengan garis tepi terang, isinya terlihat."""
         for n in nama: self.tembus_ekstra[n] = kadar
-    def alir(self, jalur, warna="air", n=40, laju=0.8, ukuran=3, seed=2):
+    def alir(self, jalur, warna="air", n=40, laju=0.55, ukuran=3, seed=2):
         """Partikel yang mengalir di sepanjang jalur 3D (air di dalam pipa/casing, arus listrik di kabel)."""
         self.efek.append(("alir", np.asarray(jalur, float), warna, n, laju, ukuran, seed))
-    def angin(self, asal, arah, n=30, laju=2.0, sebar=0.25, umur=0.7, panjang=0.18, warna=(200, 235, 250), seed=5):
+    def angin(self, asal, arah, n=30, laju=1.3, sebar=0.25, umur=0.9, panjang=0.18, warna=(200, 235, 250), seed=5):
         """Garis-garis angin/aliran udara yang melesat (seperti udara keluar dari kipas di referensi)."""
         self.efek.append(("angin", asal, arah, n, laju, sebar, umur, panjang, warna, seed))
     def tanda_putar(self, pusat, r, sumbu=(0, 1, 0), cepat=1.0):
         """Dua busur emas putus-putus mengitari benda yang berputar (penanda gerak seperti di referensi)."""
-        self.busur(pusat, r, sumbu, 0, 140, putar=self.T * 240 * cepat, putus=False, tebal=2)
-        self.busur(pusat, r * 1.12, sumbu, 0, 100, putar=self.T * 240 * cepat + 180, putus=True, tebal=2)
-    def semprot(self, asal, arah, warna="air", n=40, laju=2.0, sebar=0.3, umur=1.0, ukuran=2, grav=-3.0, seed=1):
+        self.busur(pusat, r, sumbu, 0, 140, putar=self.T * 110 * cepat, putus=False, tebal=2)
+        self.busur(pusat, r * 1.12, sumbu, 0, 100, putar=self.T * 110 * cepat + 180, putus=True, tebal=2)
+    def semprot(self, asal, arah, warna="air", n=40, laju=1.3, sebar=0.3, umur=1.2, ukuran=2, grav=-3.0, seed=1):
         self.efek.append(("semprot", asal, arah, warna, n, laju, sebar, umur, ukuran, grav, seed))
     def busur(self, pusat, r, sumbu=(0, 1, 0), a0=0, a1=360, warna=EMAS, putus=True, tebal=2, putar=0.0):
         self.efek.append(("busur", pusat, r, sumbu, a0, a1, warna, putus, tebal, putar))
@@ -434,7 +434,7 @@ class Video:
         self.kepala = 0.0          # dtk awal yang menampilkan benda jadi (loop seperti referensi)
         self.ekor_dtk = 0.7
         self.konfeti = False       # penutup tanpa konfeti & lingkaran emas (pilihan pengguna)
-        self.transisi = 0.55       # lama transisi kamera antarfrasa (dtk)
+        self.transisi = 1.15       # lama transisi kamera antarfrasa (dtk, tenang & mulus)
         # ---- fyp5 (desain fyp4)
         self.ekor_dtk = 0.0        # tanpa ekor loop: video ditutup outro follow
         self.intro = True          # intro thumbnail 2,65 dtk
@@ -612,10 +612,10 @@ class Video:
                 q = clamp01((tl - t0n) / lama)
                 if q < 1: bangun[n] = (cara, q)
                 continue
-            q = clamp01(tl / 0.4)
+            q = clamp01(tl / 0.85)
             if q < 1:
                 off = {"atas": (0, 1.6, 0), "kiri": (-2.2, 0, 0), "kanan": (2.2, 0, 0), "depan": (0, 0, 2.0), "skala": (0, 0, 0)}[L.masuk]
-                anim_baru[n] = (1 - ease_out(q), off, 0.7 + 0.3 * ease_back(q, 1.0))
+                anim_baru[n] = (1 - ease(q), off, 0.78 + 0.22 * ease(q))
         vis = [n for n in self.bagian if n in masuk and n not in sembunyi]
         if L.tampil is not None: vis = [n for n in L.tampil]
         if t >= self.kepala and not ekor:
@@ -706,15 +706,15 @@ class Perender:
                 c_, ukr = kot
                 tg = c_; dist = max(1.8, ukr * 5.8 * L.zoom)
                 k = st["fi"] % 4
-                yaw += (0, 14, -12, 8)[k]; pitch += (0, 4, -2, 6)[k]
-                dist *= 1 - 0.08 * ease(st["fp"])
-                yaw += 1.5 * math.sin(t * 0.8)
+                yaw += (0, 7, -6, 4)[k]; pitch += (0, 2, -1, 3)[k]
+                dist *= 1 - 0.03 * ease(st["fp"])
+                yaw += 1.0 * math.sin(t * 0.45)
                 return np.array(tg, float), float(yaw), float(pitch), float(dist), fov
         if self.v.potong and not st["kepala"]:
             k = st["fi"] % 5
-            yaw += (0, 22, -18, 12, -26)[k]; pitch += (0, 5, -3, 8, 2)[k]; dist *= (1.0, 0.84, 1.08, 0.9, 0.96)[k]
-            dist *= 1 - 0.06 * ease(st["fp"])
-        yaw += 1.5 * math.sin(t * 0.8)
+            yaw += (0, 10, -8, 6, -12)[k]; pitch += (0, 2, -2, 3, 1)[k]; dist *= (1.0, 0.94, 1.05, 0.96, 0.99)[k]
+            dist *= 1 - 0.03 * ease(st["fp"])
+        yaw += 1.0 * math.sin(t * 0.45)
         return np.array(tg, float), float(yaw), float(pitch), float(dist), fov
 
     def _kotak_fokus(self, fk, st):

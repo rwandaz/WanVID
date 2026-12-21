@@ -53,4 +53,5 @@ Folder skill: `~/.gemini/config/skills/wanvid2/` (`scripts/` = mesin, `assets/` 
 - Variasikan `fokus`: campur two-shot `["a","b"]`, `None` (wide shot), dan `c.tembus` (x-ray); pakai `sendiri=1` hanya di 1–2 komponen pembuka.
 - Setiap komponen baru wajib berlabel chip saat muncul dan teranimasi (`bangun`).
 - Label di y=430–940, caption di y=150–380; satu kata kunci kuning per kalimat.
+- Jangan ada gerakan terlalu cepat: gunakan transisi bawaan yang tenang (`v.transisi = 1.15`, `lama_bangun ≥ 1.4`), hindari lompatan sudut `Kam` ekstrem antar langkah (selisih yaw ≤ ±25°), dan jaga rotasi/efek tetap halus (≤120°/dtk kecuali momen penegasan singkat).
 - Jangan menaikkan volume musik/SFX diam-diam; tanpa merek/logo asli; tanpa konfeti/karakter pemandu.
