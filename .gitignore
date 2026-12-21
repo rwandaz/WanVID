@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+raster_bin
+raster_bin.exe
+*.mp4
+*.wav
+sheet.jpg
+thumbnail.png
+thumbnail_zona_aman.png
+thumb_meta.json
