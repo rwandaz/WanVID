@@ -772,13 +772,13 @@ class Perender:
         t = st["T"]
         win = max(0.35, min(2.0, float(self.v.transisi)))
         t_cur = min(t, max(0.0, self.v.durasi_isi - 1e-3)) if self.v.durasi_isi > 0 else t
-        N = 13
+        N = 21
         _, yaw_ref, _, _, _ = self._kam_param(t_cur)
         tg_acc = np.zeros(3, float); yaw_acc = 0.0; pitch_acc = 0.0; ldist_acc = 0.0; fov_acc = 0.0; w_tot = 0.0
-        for i in range(N):
-            u = i / (N - 1)                      # 0 (paling lama) .. 1 (saat ini)
+        for i in range(1, N):
+            u = i / N                            # 0 < u < 1 -> bobot melandai di kedua ujung (C1 silky smooth!)
             ts = max(0.0, t_cur - win * (1.0 - u))
-            w = 0.5 - 0.5 * math.cos(math.pi * (0.15 + 0.85 * u))
+            w = math.sin(math.pi * u) ** 2
             tg_i, yaw_i, pitch_i, dist_i, fov_i = self._kam_param(ts)
             # Shortest-arc angle unwrapping agar tidak pernah mutar balik / lompat kanan-kiri
             dyaw = ((yaw_i - yaw_ref + 180.0) % 360.0) - 180.0
