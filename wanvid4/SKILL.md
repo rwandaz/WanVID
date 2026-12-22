@@ -23,7 +23,7 @@ Folder skill: `~/.gemini/config/skills/wanvid4/` (otomatis terdeteksi juga di `~
 - **Keluwesan TTS**: tulis tanda baca koma/titik yang jelas sebelum `|`, dan hindari nomor regulasi atau singkatan kaku yang janggal dibaca TTS (mis. pakai *"aturan terbang resmi"* / *"batas seratus dua puluh meter"*).
 
 ## Alur Kerja (3 Langkah Simpel)
-1. **Buat naskah** → riset singkat, susun `cerita()` mengikuti **Rumus Naskah** di atas (**total video WAJIB ≤ 1 menit 19 detik / 79 dtk** — artinya isi maks. **72 dtk**, ideal **45–70 dtk**, 10–16 langkah, karena intro `2,65 dtk` + outro `3,40 dtk`). Jalankan `python3 adegan.py naskah` & `waktu`, lalu kirim naskah ElevenLabs dalam **1 blok kode** (`Multilingual v2, stability ±0,45, speed 1,05–1,10`). **Tunggu koreksi/OK.**
+1. **Buat naskah** → riset singkat, susun `cerita()` mengikuti **Rumus Naskah** di atas (durasi isi **≥40 dtk** + `2,65 dtk` intro + `3,40 dtk` outro; pendek **40–55 dtk** / ±110–140 kata / 10–13 langkah; panjang **90–106 dtk**). Jalankan `python3 adegan.py naskah` & `waktu`, lalu kirim naskah ElevenLabs dalam **1 blok kode** (`Multilingual v2, stability ±0,45, speed 1,05–1,10`). **Tunggu koreksi/OK.**
 2. **Buat sheet** → rakit objek dengan `aset_drone.py`, `komponen_halus.py`, dan `kamera_presets.py`, jalankan `python3 adegan.py stills`, cek `sheet.jpg` & `thumbnail_zona_aman.png` sekali, lalu kirim ke pengguna dan minta file VO.
 3. **Upload voice → langsung render final** → jalankan `python3 adegan.py render hasil.mp4 --vo vo.mp3` *(otomatis GPU `h264_nvenc`)* + `cek_hasil.py hasil.mp4 --vo vo.mp3`. *(Opsional bila diminta preview cepat: tambahkan `--draft`.)*
    - **Wajib langsung sertakan di pesan akhir (masing-masing dalam 1 blok kode siap *copy–paste*):**
@@ -35,7 +35,7 @@ Folder skill: `~/.gemini/config/skills/wanvid4/` (otomatis terdeteksi juga di `~
 `studio` · `siang` · `alam` · `bengkel` · `kota` · `teknologi` · `sungai` · `grid`
 
 ## Aturan Wajib (Ringkas)
-- **Durasi wajib ≤ 79 dtk (1 mnt 19 dtk):** total video (intro `2,65 dtk` + isi + outro `3,40 dtk`) **tidak boleh lebih dari 1 menit 19 detik** (isi maks. `72 dtk`, ideal `45–70 dtk`).
+- **Durasi isi (persis `wanvid3`):** ≥40 dtk (+2,65 dtk intro + 3,40 dtk outro). Pendek 40–55 dtk (±110–140 kata, 10–13 langkah); panjang 90–106 dtk.
 - **Multi-lokasi & siluet bersih:** ganti `tema` per `Langkah`, minim tumpukan kotak, utamakan `komponen_halus.py` & `aset_drone.py`.
 - **Framing & 2 objek:** selang-seling *close-up* (`focus_detail`), *medium* (`orbit_halus`), dan *wide shot* utuh (`drone_follow`, `wide_reveal`) agar seluruh ujung baling-baling masuk frame; pisahkan ruang bila ada 2 objek sekaligus.
 - **Standar drone lipat:** 2 sensor depan bulat penuh, `perut_drone` pelindung gimbal, gimbal 1 kamera 3-axis, 4 lampu navigasi denyut lembut (`≤1,5 Hz`), buka depan→belakang, masuk tas sudah terlipat penuh (*twist-fold* `rx=±180°` + bilah & tip rapat), tutup gimbal kubah halus + pengait *snap-latch* luar, remote Smart Controller layar bawah + 2 antena pipih ke atas, `landing_pad` di atas `tanah_rata`, tas menutup penuh.
