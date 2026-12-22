@@ -436,7 +436,7 @@ class Video:
         self.kepala = 0.0          # dtk awal yang menampilkan benda jadi (loop seperti referensi)
         self.ekor_dtk = 0.7
         self.konfeti = False       # penutup tanpa konfeti & lingkaran emas (pilihan pengguna)
-        self.transisi = 1.35       # jendela perataan kamera kontinu (dtk, tenang & bebas lompat)
+        self.transisi = 0.85       # jendela perataan kamera kontinu (dtk, mulus & responsif ala wanvid1)
         # ---- fyp5 (desain fyp4)
         self.ekor_dtk = 0.0        # tanpa ekor loop: video ditutup outro follow
         self.intro = True          # intro thumbnail 2,65 dtk
@@ -770,9 +770,9 @@ class Perender:
     def kamera(self, st):
         """Kamera kontinu & bebas lompat (pure-function smoothing window + shortest-arc yaw)."""
         t = st["T"]
-        win = max(0.35, min(2.0, float(self.v.transisi)))
+        win = max(0.35, min(1.8, float(self.v.transisi)))
         t_cur = min(t, max(0.0, self.v.durasi_isi - 1e-3)) if self.v.durasi_isi > 0 else t
-        N = 21
+        N = 13
         _, yaw_ref, _, _, _ = self._kam_param(t_cur)
         tg_acc = np.zeros(3, float); yaw_acc = 0.0; pitch_acc = 0.0; ldist_acc = 0.0; fov_acc = 0.0; w_tot = 0.0
         for i in range(1, N):
@@ -1004,8 +1004,8 @@ class Perender:
             sm_ = cv2.GaussianBlur(sm_, (0, 0), 3.5)
             img += cv2.resize(sm_, (W, H), interpolation=cv2.INTER_LINEAR) * 0.65
         img = np.clip(img, 0, 255).astype(np.uint8)
-        # Temporal motion blur ringan pada scene 3D+latar (caption & label tetap tajam!)
-        mblur = float(getattr(v, "motion_blur", 0.18))
+        # Temporal motion blur OFF secara default agar outline setajam & semulus wanvid1 (opsional via v.motion_blur > 0)
+        mblur = float(getattr(v, "motion_blur", 0.0))
         if mblur > 0.01 and not getattr(v, "tanpa_caption", False):
             prev_s = getattr(self, "_prev_scene", None)
             prev_t = getattr(self, "_prev_scene_t", -99.0)

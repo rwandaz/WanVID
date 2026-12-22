@@ -28,7 +28,7 @@ from kamera_presets import orbit_halus, dolly_in, drone_follow, wide_reveal, foc
 v = Video("NAMA BENDA", tema="bengkel", bahasa="id")
 v.judul_thumb = "Rakit *NAMA BENDA*|dari nol!"
 v.chip_thumb = ("Cara kerja nama benda", "simpel!")
-v.transisi = 1.35
+v.transisi = 0.85
 
 # ---------------------------------------------------------------- contoh cepat (hemat token)
 # meja = buat_meja_bengkel(v)

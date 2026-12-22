@@ -31,7 +31,7 @@ Folder skill: `~/.gemini/config/skills/wanvid4/` (otomatis terdeteksi di `~/.cla
 - `kamera_presets.py`: `orbit_halus`, `dolly_in`, `drone_follow`, `wide_reveal`, `focus_detail`.
 - `komponen_halus.py`: `ease_halus`, `bodi_aerodinamis`, `lengan_taper`, `blower_pir`, `kain_lembut`, `tas_empuk`, `pohon_halus`, `bukit_kecil`, `gedung_kota`.
 - `aset_drone.py`: `buat_drone_lipat`, `pose_drone_lipat`, `buat_tutup_gimbal`, `buat_smart_controller`, `buat_landing_pad`, `buat_tas_drone`, `buat_meja_bengkel`, `buat_alam_outdoor`, `buat_orang_roblox`, `pose_orang_roblox`.
-- Bawaan `rakit.py`: kamera kontinu *Hann-window* (`v.potong=False`), *subpixel AA*, temporal *motion blur* ringan (`v.motion_blur=0.18`, `--no-blur` untuk matikan), GOP terkunci (`-g 30 -bf 0`) + `+faststart` anti-framedrop di batas potong paralel, tag/label terkunci sisi (deadzone `±120px` + smoothing, anti-bolak-balik kiri–kanan), bayangan elips logis (hilang di `sungai`/`teknologi`/`y >= 1,15`), outro bersih **WanDrone Palembang**.
+- Bawaan `rakit.py`: kamera kontinu *Hann-window* (`N=13`, `v.transisi=0.85`, `v.potong=False`) setajam & semulus `wanvid1`, *subpixel AA*, tanpa *ghosting* frame (`v.motion_blur=0.0` default, opsional jika ingin diaktifkan), GOP terkunci (`-g 30 -bf 0`) + `+faststart` anti-framedrop di batas potong paralel, tag/label terkunci sisi (deadzone `±120px` + smoothing, anti-bolak-balik kiri–kanan), bayangan elips logis (hilang di `sungai`/`teknologi`/`y >= 1,15`), outro bersih **WanDrone Palembang**.
 
 ## Aturan Visual Wajib
 - Multi-lokasi (`tema` per `Langkah`), siluet bersih minim tumpukan kotak, *wide shot* utuh saat terbang (tanpa ujung terpotong), pisahkan ruang bila ada 2 objek.
