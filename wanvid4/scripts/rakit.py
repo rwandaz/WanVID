@@ -1005,11 +1005,11 @@ class Perender:
             img += cv2.resize(sm_, (W, H), interpolation=cv2.INTER_LINEAR) * 0.65
         img = np.clip(img, 0, 255).astype(np.uint8)
         # Temporal motion blur ringan pada scene 3D+latar (caption & label tetap tajam!)
-        mblur = float(getattr(v, "motion_blur", 0.28))
+        mblur = float(getattr(v, "motion_blur", 0.18))
         if mblur > 0.01 and not getattr(v, "tanpa_caption", False):
             prev_s = getattr(self, "_prev_scene", None)
             prev_t = getattr(self, "_prev_scene_t", -99.0)
-            if prev_s is not None and 0.0 < (t - prev_t) < 0.12:
+            if prev_s is not None and 0.0 < (t - prev_t) < 0.08:
                 img = cv2.addWeighted(img, 1.0 - mblur, prev_s, mblur, 0)
             self._prev_scene = img.copy()
             self._prev_scene_t = t
@@ -1020,7 +1020,7 @@ class Perender:
             teks, bar, off = (val, EMAS, (0, 0, 0)) if isinstance(val, str) else (tuple(val) + ((0, 0, 0),))[:3]
             M = memo[nama]; anc = M[:3, 3] + np.array(off)
             sp, _, ok = self.proyeksi(VP, anc)
-            if ok[0]: self._label(im, sp[0], teks, bar, t - st["label_mulai"].get(nama, t - st["tl"]))
+            if ok[0]: self._label(im, sp[0], teks, bar, t - st["label_mulai"].get(nama, t - st["tl"]), key=nama)
         if not getattr(v, "tanpa_caption", False): self._caption(im, st, t)
         out = np.asarray(im)
         out = cv2.subtract(cv2.add(out, self.grain[0]), self.grain[1])          # grain kertas halus
@@ -1258,14 +1258,34 @@ class Perender:
         out = sp.resize((sp.size[0] // S, sp.size[1] // S), Image.LANCZOS)
         self._chip[key] = (out, bw // S, bh // S); return self._chip[key]
 
-    def _label(self, im, anc, teks, bar, tl):
+    def _label(self, im, anc, teks, bar, tl, key=None):
         q = clamp01((tl - 0.06) / 0.22)
         if q <= 0: return
         sp, bw, bh = self._chip_sprite(teks, bar)
         ax, ay = float(anc[0]), float(anc[1])
-        kiri = ax > W * 0.5
-        tx = ax - 150 - bw if kiri else ax + 150
-        tx = min(max(tx, 30), W - 30 - bw); ty = max(LABEL_Y[0], min(LABEL_Y[1], ay - 90))
+        # Kunci sisi label per-tag + deadzone agar TIDAK melompat kiri-kanan saat kamera berputar
+        if not hasattr(self, "_label_side"): self._label_side = {}
+        if not hasattr(self, "_label_pos"): self._label_pos = {}
+        lk = key or teks
+        if tl < 0.09 or lk not in self._label_side:
+            self._label_side[lk] = (ax > W * 0.5)
+        else:
+            prev_kiri = self._label_side[lk]
+            if prev_kiri and ax < W * 0.5 - 120:
+                self._label_side[lk] = False
+            elif (not prev_kiri) and ax > W * 0.5 + 120:
+                self._label_side[lk] = True
+        kiri = self._label_side[lk]
+        tx_t = ax - 150 - bw if kiri else ax + 150
+        tx_t = min(max(tx_t, 30), W - 30 - bw)
+        ty_t = max(LABEL_Y[0], min(LABEL_Y[1], ay - 90))
+        if tl < 0.09 or lk not in self._label_pos:
+            tx, ty = tx_t, ty_t
+        else:
+            px, py = self._label_pos[lk]
+            tx = px + (tx_t - px) * 0.22
+            ty = py + (ty_t - py) * 0.22
+        self._label_pos[lk] = (tx, ty)
         ex = tx + bw if tx + bw < ax else tx; ey = ty + bh / 2
         L1 = abs(ax - ex); L2 = abs(ay - ey); tot = (L1 + L2) * ease_out(q)
         lay = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
@@ -1747,12 +1767,12 @@ def kontak(vid, waktu, keluar="sheet.jpg", kolom=4, waktu_file=False):
 
 def _pilih_encoder_video():
     """Pilih encoder GPU NVIDIA (h264_nvenc) bila berfungsi di ffmpeg; fallback ke libx264."""
-    cpu = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p"]
+    cpu = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-g", str(FPS), "-keyint_min", str(FPS), "-sc_threshold", "0", "-pix_fmt", "yuv420p"]
     if os.environ.get("WANVID_ENCODER", "").lower() == "cpu":
         return cpu
     kandidat = (
-        ["-c:v", "h264_nvenc", "-preset", "p4", "-rc", "vbr", "-cq", "19", "-b:v", "0", "-pix_fmt", "yuv420p"],
-        ["-c:v", "h264_nvenc", "-preset", "fast", "-cq", "19", "-pix_fmt", "yuv420p"],
+        ["-c:v", "h264_nvenc", "-preset", "p4", "-rc", "vbr", "-cq", "19", "-b:v", "0", "-g", str(FPS), "-bf", "0", "-pix_fmt", "yuv420p"],
+        ["-c:v", "h264_nvenc", "-preset", "fast", "-cq", "19", "-g", str(FPS), "-bf", "0", "-pix_fmt", "yuv420p"],
     )
     frame_uji = b"\x00" * (256 * 256 * 3)
     for enc in kandidat:
@@ -1821,7 +1841,7 @@ def campur_audio(vid, b, video, keluar, backsound=None):
         parts.append(f"[{k}:a]aresample=48000,atrim=0:{D},asetpts=PTS-STARTPTS,volume={G.VOL_MUSIK},afade=t=out:st={max(0, D - 3)}:d=3[bg]"); lab.append("[bg]"); k += 1
     mix = f"{''.join(lab)}amix=inputs={len(lab)}:normalize=0:duration=longest,atrim=0:{D},loudnorm=I=-15:TP=-1.5:LRA=7,alimiter=limit=0.79:level=disabled[a]"
     subprocess.check_call(["ffmpeg", "-y", "-v", "error"] + ins + ["-filter_complex", ";".join(parts + [mix]), "-map", "0:v", "-map", "[a]",
-                           "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-t", f"{D}", keluar])
+                           "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-movflags", "+faststart", "-t", f"{D}", keluar])
     for f_ in (sfx_w, ket_w): os.remove(f_)
     return log
 
