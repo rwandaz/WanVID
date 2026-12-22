@@ -1,0 +1,45 @@
+---
+name: wanvid4
+description: "wanvid4 = generasi terbaru WanVID (evolusi wanvid3): animasi rakit 3D vertikal 9:16 dengan multi-lokasi + cahaya parallax, kamera kontinu Hann-window + preset kamera (kamera_presets.py), pustaka drone & properti siap pakai (aset_drone.py) lengkap cakram motion-blur baling-baling cepat, mode preview cepat --draft (15fps), intro thumbnail 2,65 dtk, dan outro bersih WanDrone Palembang (logo + IG @wan.drone.plg + TikTok @wan.drone). Pakai saat pengguna menyebut wanvid4."
+---
+
+# wanvid4 — animasi rakit 3D lengkap (preset kamera, rotor blur, `--draft`, aset siap pakai)
+
+Folder skill: `~/.gemini/config/skills/wanvid4/` (otomatis terdeteksi juga di `~/.claude/skills/wanvid4/` atau lewat `WANVID4_DIR`).
+
+## Peningkatan Baru di `wanvid4`
+1. **Cakram *motion-blur* baling-baling (`blur_*` + `blur_rim_*`):** otomatis aktif di `aset_drone.py` saat `spin_rad >= 10 rad/dtk` — baling-baling cepat terlihat mulus di `30fps` tanpa *strobing*.
+2. **Preset kamera siap pakai (`scripts/kamera_presets.py`):** `orbit_halus()`, `dolly_in()`, `drone_follow()`, `wide_reveal()`, `focus_detail()` — hemat token & bebas sudut buruk.
+3. **Mode uji cepat `--draft`:** `python3 adegan.py render hasil.mp4 --vo vo.mp3 --draft` (`15fps`, 2× lebih cepat) untuk cek *timing* gerak & VO sebelum render final `30fps`.
+4. **Mewarisi seluruh fitur terbaik `wanvid3`:** multi-lokasi `tema` per `Langkah`, cahaya parallax, kamera kontinu *Hann-window* + *shortest-arc yaw*, bayangan elips logis, `komponen_halus.py`, `aset_drone.py`, dan outro bersih **WanDrone Palembang**.
+
+## Alur Kerja Ringkas (Hemat Token)
+1. **Tahap 1 — Naskah dulu (stop & tunggu koreksi):**
+   - Riset fakta akurat, buat folder proyek & salin `scripts/adegan_template.py` → `adegan.py` (pilih `tema` per `Langkah`).
+   - Rumus naskah orang kedua (`kamu`): **`Kalau kamu…` → `Tapi…` → `Jadi…`/`Yuk…` → `Itulah…` → `Selamat! Kamu baru saja…`**.
+   - Durasi isi ≥40 dtk (+2,65 dtk intro + 3,40 dtk outro). Pisahkan frasa 2–4 kata dengan `|`, satu `*kata kunci*` per kalimat, hindari singkatan kaku untuk TTS, jangan tulis `Follow WanDrone Palembang!` di `cerita()`.
+   - Jalankan `python3 adegan.py naskah` & `python3 adegan.py waktu`, lalu kirim naskah siap ElevenLabs dalam **1 blok kode** (`Multilingual v2, stability ±0,45, speed 1,05–1,10`). **Stop & tunggu koreksi sebelum membuat `stills` / render.**
+2. **Tahap 2 — Pratinjau 1× (setelah naskah OK):**
+   - Pakai helper siap pakai dari `aset_drone.py`, `komponen_halus.py`, dan `kamera_presets.py`.
+   - Jalankan `python3 adegan.py stills` → baca `sheet.jpg` & `thumbnail_zona_aman.png` sekali.
+   - Tautkan ke pengguna dan minta VO bila belum masuk.
+3. **Tahap 3 — Render (opsional `--draft` dulu, lalu final 1× setelah VO masuk):**
+   - Uji cepat: `python3 adegan.py render draft.mp4 --vo vo.mp3 --draft`
+   - Render final: `python3 adegan.py render hasil.mp4 --vo vo.mp3` *(otomatis GPU `h264_nvenc`, paksa CPU dengan `WANVID_ENCODER=cpu`)*
+   - Validasi: `python3 ~/.gemini/config/skills/wanvid4/scripts/cek_hasil.py hasil.mp4 --vo vo.mp3`
+   - **Wajib langsung sertakan di pesan akhir (masing-masing dalam 1 blok kode siap *copy–paste*):**
+     1. **Caption posting singkat** (hook santai + poin ringkas + panah ➡️ + **tanpa emoticon ekspresi** + CTA persis `Follow WanDrone Palembang!` + 4–6 tagar relevan).
+     2. **Komentar tersemat** (≤140 karakter, gunakan *"Mau bahas apa lagi?"* + 3 pilihan topik berikutnya).
+     3. **Ringkasan teknis 1 paragraf** (durasi, retensi, encoder, LUFS/peak, korelasi VO).
+
+## Pilihan `tema` Latar Interaktif (bisa diganti per `Langkah`)
+`studio` · `siang` · `alam` · `bengkel` · `kota` · `teknologi` · `sungai` · `grid`
+
+## Aturan Wajib (Ringkas)
+- **Multi-lokasi & siluet bersih:** ganti `tema` per `Langkah`, minim tumpukan kotak, utamakan `komponen_halus.py` & `aset_drone.py`.
+- **Framing & 2 objek:** selang-seling *close-up* (`focus_detail`), *medium* (`orbit_halus`), dan *wide shot* utuh (`drone_follow`, `wide_reveal`) agar seluruh ujung baling-baling masuk frame; pisahkan ruang bila ada 2 objek sekaligus.
+- **Standar drone lipat:** 2 sensor depan bulat penuh, `perut_drone` pelindung gimbal, gimbal 1 kamera 3-axis, 4 lampu navigasi denyut lembut (`≤1,5 Hz`), buka depan→belakang, masuk tas sudah terlipat penuh (*twist-fold* `rx=±180°` + bilah & tip rapat), tutup gimbal kubah halus + pengait *snap-latch* luar, remote Smart Controller layar bawah + 2 antena pipih ke atas, `landing_pad` di atas `tanah_rata`, tas menutup penuh.
+- **Anti-glitch & bayangan:** pisahkan permukaan bertumpuk ≥`0,015–0,03`, dilarang `bening` pada bidang luas, dilarang `sin(c.T * f)` dengan `f > 3`; bayangan elips tunggal otomatis makin tegas dekat lantai & hilang di `sungai`/`teknologi`/`y >= 1,15`.
+- **Baling-baling cepat & kamera kontinu:** gunakan `spin_rad=22.0` saat terbang (otomatis mengaktifkan cakram motion-blur); `v.potong=False` & *Hann-window smoothing* sudah aktif bawaan.
+- **Outro bersih WanDrone Palembang:** menyatu ke latar video terakhir yang di-blur, tanpa kotak besar & tanpa teks berulang (`WanDrone Palembang`, IG `@wan.drone.plg`, TikTok `@wan.drone`, tombol `Follow → ✓ Following`).
+- Tanpa merek/logo asli; tanpa konfeti/karakter pemandu.

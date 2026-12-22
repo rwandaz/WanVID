@@ -1,25 +1,15 @@
-# Memasang `wanvid3` di Claude (Claude.ai & Claude Code)
+# Memasang `wanvid4` (atau `wanvid3`) di Claude
 
 ## A. Claude Code (CLI / Desktop lokal)
-Salin folder `wanvid3/` ke direktori skill Claude:
-
 ```bash
 mkdir -p ~/.claude/skills
-cp -r ../wanvid3 ~/.claude/skills/wanvid3
+cp -r ../wanvid4 ~/.claude/skills/wanvid4
 ```
-
-Buka sesi baru di Claude Code lalu panggil:
-```text
-/wanvid3 <topik video>
-```
+Buka sesi baru di Claude Code lalu panggil `/wanvid4 <topik video>`.
 
 ## B. Claude.ai Web / Desktop (Upload Skill ZIP)
-1. Buat file `.zip` dari folder `wanvid3/` (tanpa `__pycache__/`):
-   ```bash
-   cd .. && zip -r wanvid3_claude.zip wanvid3 -x "*/__pycache__/*" "*.pyc"
-   ```
+1. Upload file arsip lokal `claude/wanvid4_claude.zip` (atau `claude/wanvid3_claude.zip`).
 2. Buka **Claude.ai → Settings → Capabilities → Skills → Upload skill**.
-3. Pilih `wanvid3_claude.zip` → aktifkan skill **`wanvid3`**.
-4. Panggil di chat: `pakai skill wanvid3 untuk topik <topik>`.
+3. Aktifkan toggle **`wanvid4`**, lalu panggil di chat: `pakai skill wanvid4 untuk topik <topik>`.
 
-> File siap upload `wanvid3_claude.zip` tersimpan di folder lokal `claude/` (diabaikan oleh `.gitignore` agar repo GitHub tetap ringan).
+> File `.zip` disimpan lokal di `claude/` (diabaikan oleh `.gitignore` agar repo GitHub tetap ringan).
