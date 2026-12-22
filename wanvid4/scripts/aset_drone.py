@@ -205,8 +205,8 @@ def buat_orang_roblox(v, nama="pilot", pos=(0, 0.0, 0), rot=(0, 0, 0),
 
     # Profil halus satu-kesatuan (bubut) agar tidak muncul garis outline bola-bola bertumpuk
     mesh_kaki = bubut([
-        (0.001, -0.58), (0.082, -0.57), (0.095, -0.44),
-        (0.106, -0.22), (0.118, -0.02), (0.110, 0.06), (0.001, 0.075),
+        (0.001, -0.58), (0.084, -0.57), (0.095, -0.44),
+        (0.104, -0.22), (0.108, -0.02), (0.108, 0.085), (0.001, 0.095),
     ], seg=22, halus=True)
     mesh_lengan = bubut([
         (0.001, -0.50), (0.068, -0.49), (0.078, -0.40),
@@ -225,7 +225,7 @@ def buat_orang_roblox(v, nama="pilot", pos=(0, 0.0, 0), rot=(0, 0, 0),
     add(nama, kotak_halus(0.001, 0.001, 0.001), warna_baju, pos=pos, rot=rot, skala=skala, kilap=0.0)
 
     # Kaki satu-kesatuan mulus + sepatu rapi (pivot di pinggul y=0.68)
-    for side, sx in (("l", -0.125), ("r", 0.125)):
+    for side, sx in (("l", -0.108), ("r", 0.108)):
         add(f"{nama}_kaki_{side}", kotak_halus(0.001, 0.001, 0.001), warna_celana,
             pos=(sx, 0.68, 0.0), induk=nama, kilap=0.0)
         add(f"{nama}_kaki_m_{side}", mesh_kaki, warna_celana,
@@ -236,18 +236,18 @@ def buat_orang_roblox(v, nama="pilot", pos=(0, 0.0, 0), rot=(0, 0, 0),
     # Pivot badan atas (bernapas & condong halus)
     add(f"{nama}_torso_piv", kotak_halus(0.001, 0.001, 0.001), warna_baju,
         pos=(0.0, 0.66, 0.0), induk=nama, kilap=0.0)
-    # Pinggang / panggul celana menyatukan kedua kaki + sabuk tipis rapi
-    add(f"{nama}_pinggul", kotak_halus(0.47, 0.19, 0.255, r=0.065), warna_celana,
-        pos=(0.0, 0.04, 0.0), induk=f"{nama}_torso_piv", kilap=0.14)
-    add(f"{nama}_sabuk", kotak_halus(0.485, 0.042, 0.268, r=0.014), (32, 36, 44),
-        pos=(0.0, 0.118, 0.0), induk=f"{nama}_torso_piv", kilap=0.22)
-    add(f"{nama}_gesper", kotak_halus(0.072, 0.048, 0.022, r=0.008), warna_aksen,
-        pos=(0.0, 0.118, 0.136), induk=f"{nama}_torso_piv", kilap=0.50)
+    # Pinggang celana rapi seukuran lebar kedua kaki + sabuk & gesper tipis
+    add(f"{nama}_pinggul", kotak_halus(0.425, 0.15, 0.23, r=0.048), warna_celana,
+        pos=(0.0, 0.075, 0.0), induk=f"{nama}_torso_piv", kilap=0.14)
+    add(f"{nama}_sabuk", kotak_halus(0.44, 0.040, 0.244, r=0.012), (30, 34, 42),
+        pos=(0.0, 0.132, 0.0), induk=f"{nama}_torso_piv", kilap=0.22)
+    add(f"{nama}_gesper", kotak_halus(0.062, 0.044, 0.020, r=0.007), warna_aksen,
+        pos=(0.0, 0.132, 0.124), induk=f"{nama}_torso_piv", kilap=0.50)
     # Badan tunggal membulat halus + aksen ritsleting tipis
-    add(f"{nama}_badan", kotak_halus(0.52, 0.50, 0.27, r=0.095), warna_baju,
-        pos=(0.0, 0.365, 0.0), induk=f"{nama}_torso_piv", kilap=0.16)
-    add(f"{nama}_zip", kotak_halus(0.028, 0.38, 0.022, r=0.009), warna_aksen,
-        pos=(0.0, 0.365, 0.136), induk=f"{nama}_torso_piv", kilap=0.35)
+    add(f"{nama}_badan", kotak_halus(0.52, 0.48, 0.27, r=0.095), warna_baju,
+        pos=(0.0, 0.375, 0.0), induk=f"{nama}_torso_piv", kilap=0.16)
+    add(f"{nama}_zip", kotak_halus(0.028, 0.36, 0.022, r=0.009), warna_aksen,
+        pos=(0.0, 0.375, 0.136), induk=f"{nama}_torso_piv", kilap=0.35)
 
     # Lengan satu-kesatuan mulus (tanpa bola bahu/siku/tangan terpisah)
     for side, sx in (("l", -0.325), ("r", 0.325)):
