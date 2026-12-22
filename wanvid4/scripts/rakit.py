@@ -1355,18 +1355,19 @@ class Perender:
             cv2.circle(bg, (int(bx * 4), int(by * 4)), int(r * 4), c, -1, cv2.LINE_AA, 2)
 
     def _gambar_awan(self, bg, t, px=0.0, py=0.0):
-        """Awan siang multi-lapis dengan parallax 2D dan gerak hanyut halus (tanpa kedip)."""
+        """Awan siang multi-lapis dengan subpixel AA (shift=4) agar hanyut mulus tanpa ngeframe."""
+        SH = 16.0
         for (x, y, sk, drift, depth, lobes) in self.awan:
             cx = (x + drift * t + px * depth) % (W + 240) - 120
             cy = y + py * depth * 0.45
             for (dx, dy, rx, ry) in lobes:
-                ox, oy = int(cx + dx * sk), int(cy + dy * sk)
-                arx, ary = max(4, int(rx * sk)), max(3, int(ry * sk))
-                cv2.ellipse(bg, (ox, oy + max(2, int(4 * sk))), (arx, ary), 0, 0, 360, (214, 229, 246), -1, cv2.LINE_AA)
+                ox, oy = int(round((cx + dx * sk) * SH)), int(round((cy + dy * sk + max(2, 4 * sk)) * SH))
+                arx, ary = max(4 * 16, int(round(rx * sk * SH))), max(3 * 16, int(round(ry * sk * SH)))
+                cv2.ellipse(bg, (ox, oy), (arx, ary), 0, 0, 360, (214, 229, 246), -1, cv2.LINE_AA, 4)
             for (dx, dy, rx, ry) in lobes:
-                ox, oy = int(cx + dx * sk), int(cy + dy * sk)
-                arx, ary = max(4, int(rx * sk)), max(3, int(ry * sk))
-                cv2.ellipse(bg, (ox, oy), (arx, ary), 0, 0, 360, (248, 251, 255), -1, cv2.LINE_AA)
+                ox, oy = int(round((cx + dx * sk) * SH)), int(round((cy + dy * sk) * SH))
+                arx, ary = max(4 * 16, int(round(rx * sk * SH))), max(3 * 16, int(round(ry * sk * SH)))
+                cv2.ellipse(bg, (ox, oy), (arx, ary), 0, 0, 360, (248, 251, 255), -1, cv2.LINE_AA, 4)
 
     def _render_bg_tema(self, tema, M_bg, t, px, py, st=None):
         tc = self._ambil_tema(tema)
@@ -1395,11 +1396,11 @@ class Perender:
                 ys = ybase + amp * np.sin((xs - px * depth) * freq + depth * 2.0)
                 pts = np.vstack([np.column_stack([xs, ys]), [[W + 24, H], [0, H]]]).astype(np.int32)
                 cv2.fillPoly(bg, [pts], col, cv2.LINE_AA)
-            # serbuk/daun hangat melayang + burung jauh
+            # serbuk/daun hangat melayang (subpixel AA shift=4 agar tidak patah) + burung jauh
             for (x, y, r, sp, ph, dpt) in self._prop_latar.get("partikel", []):
                 bx = (x + px * dpt + math.sin(t * 0.55 + ph) * 20 + t * sp * 0.6) % W
                 by = (y + py * dpt * 0.5 - t * sp * 0.35) % (H * 0.82)
-                cv2.circle(bg, (int(bx), int(by)), int(r), (255, 244, 196), -1, cv2.LINE_AA)
+                cv2.circle(bg, (int(round(bx * 16)), int(round(by * 16))), max(16, int(round(r * 16))), (255, 244, 196), -1, cv2.LINE_AA, 4)
             for (x, y, sp, ph) in self._prop_latar.get("burung", []):
                 bx = (x + t * sp + px * 0.5) % (W + 80) - 40
                 by = y + math.sin(t * 1.4 + ph) * 8 + py * 0.3

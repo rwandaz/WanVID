@@ -181,8 +181,55 @@ def pose_drone_lipat(c, k_total=1.0, mode="buka", spin_rad=22.0):
                rot=(0, 180.0 * fold_b if sign < 0 else 0.0, 0))
         if spin_rad > 0.05 and k > 0.85:
             dir_ = 1 if tag in ("fl", "rr") else -1
-            c.pose(f"prop_{tag}", rot=(0, math.degrees(c.T * spin_rad) * dir_, 0))
-            c.pose(f"blur_{tag}", skala=1.0 if spin_rad >= 10.0 else 0.001)
+            if spin_rad >= 10.0:
+                # Hindari strobing/ngeframe bilah padat di 30fps: pakai putaran lembut + cakram motion-blur dominan
+                c.pose(f"prop_{tag}", rot=(0, math.degrees(c.T * 6.5) * dir_, 0), skala=0.92)
+                c.pose(f"blur_{tag}", skala=1.0)
+            else:
+                c.pose(f"prop_{tag}", rot=(0, math.degrees(c.T * spin_rad) * dir_, 0), skala=1.0)
+                c.pose(f"blur_{tag}", skala=0.001)
         else:
-            c.pose(f"prop_{tag}", rot=(0, 0, 0))
+            c.pose(f"prop_{tag}", rot=(0, 0, 0), skala=1.0)
             c.pose(f"blur_{tag}", skala=0.001)
+
+
+def buat_orang_roblox(v, nama="pilot", pos=(0, 0.0, 0), rot=(0, 0, 0),
+                      warna_kulit=(244, 206, 118), warna_baju=(64, 128, 196),
+                      warna_celana=(48, 56, 72), skala=1.0):
+    """Karakter orang bergaya Roblox klasik (kepala/badan/lengan/kaki kotak membulat, bersendi rapi)."""
+    v.tambah(f"{nama}", kotak_halus(0.01, 0.01, 0.01), warna_baju, pos=pos, rot=rot, skala=skala, kilap=0.0)
+    # Kaki kiri & kanan bersendi di pinggul (y=0.68)
+    for side, sx in (("l", -0.17), ("r", 0.17)):
+        v.tambah(f"{nama}_kaki_{side}", kotak_halus(0.28, 0.66, 0.28, r=0.03), warna_celana,
+                 pos=(sx, 0.34, 0.0), induk=nama, kilap=0.14)
+    # Torso kotak membulat (y=1.02)
+    v.tambah(f"{nama}_badan", kotak_halus(0.64, 0.68, 0.32, r=0.04), warna_baju,
+             pos=(0.0, 1.02, 0.0), induk=nama, kilap=0.18)
+    # Lengan kiri & kanan (pivot di bahu)
+    for side, sx in (("l", -0.47), ("r", 0.47)):
+        v.tambah(f"{nama}_bahu_{side}", kapsul(0.06, 0.02), warna_baju,
+                 pos=(sx, 1.24, 0.0), induk=nama, kilap=0.15)
+        v.tambah(f"{nama}_lengan_{side}", kotak_halus(0.26, 0.62, 0.26, r=0.03), warna_kulit,
+                 pos=(0.0, -0.22, 0.0), induk=f"{nama}_bahu_{side}", kilap=0.18)
+    # Kepala silinder-membulat ala Roblox + 2 mata + senyum sederhana
+    v.tambah(f"{nama}_kepala", silinder(0.21, 0.38, seg=20), warna_kulit,
+             pos=(0.0, 1.56, 0.0), induk=nama, kilap=0.22)
+    for side, sx in (("l", -0.075), ("r", 0.075)):
+        v.tambah(f"{nama}_mata_{side}", silinder(0.024, 0.02, seg=10), (20, 22, 28),
+                 pos=(sx, 1.60, 0.205), rot=(90, 0, 0), induk=nama, kilap=0.6)
+    v.tambah(f"{nama}_mulut", kotak_halus(0.11, 0.024, 0.02, r=0.008), (28, 28, 34),
+             pos=(0.0, 1.49, 0.205), induk=nama, kilap=0.3)
+    return [
+        nama, f"{nama}_badan", f"{nama}_kepala", f"{nama}_mata_l", f"{nama}_mata_r", f"{nama}_mulut",
+        f"{nama}_kaki_l", f"{nama}_kaki_r",
+        f"{nama}_bahu_l", f"{nama}_lengan_l", f"{nama}_bahu_r", f"{nama}_lengan_r",
+    ]
+
+
+def pose_orang_roblox(c, nama="pilot", ang_lengan_l=0.0, ang_lengan_r=0.0, jalan=0.0):
+    """Animasi halus bahu/kaki karakter Roblox (jalan=0 diam, jalan>0 ayun tenang)."""
+    sw = math.sin(c.T * 2.2) * 16.0 * jalan
+    c.pose(f"{nama}_bahu_l", rot=(ang_lengan_l - sw, 0, 0))
+    c.pose(f"{nama}_bahu_r", rot=(ang_lengan_r + sw, 0, 0))
+    c.pose(f"{nama}_kaki_l", rot=(sw, 0, 0))
+    c.pose(f"{nama}_kaki_r", rot=(-sw, 0, 0))
