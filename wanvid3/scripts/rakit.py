@@ -431,12 +431,12 @@ class Video:
         self.judul, self.tema, self.bahasa = judul, tema, bahasa
         self.bagian = {}; self.langkah = []; self._id = 1; self.warna_latar = warna_latar
         self._bg_cache = None; self._proc = None
-        self.potong = True      # kamera berganti sudut di setiap frasa (transisi mulus)
+        self.potong = False     # nonaktifkan zigzag sudut antar-frasa agar kamera tidak lompat kanan-kiri
         self.waktu_manual = None   # (daftar mulai frasa, total dtk) untuk meniru waktu video lain
         self.kepala = 0.0          # dtk awal yang menampilkan benda jadi (loop seperti referensi)
         self.ekor_dtk = 0.7
         self.konfeti = False       # penutup tanpa konfeti & lingkaran emas (pilihan pengguna)
-        self.transisi = 1.15       # lama transisi kamera antarfrasa (dtk, tenang & mulus)
+        self.transisi = 1.35       # jendela perataan kamera kontinu (dtk, tenang & bebas lompat)
         # ---- fyp5 (desain fyp4)
         self.ekor_dtk = 0.0        # tanpa ekor loop: video ditutup outro follow
         self.intro = True          # intro thumbnail 2,65 dtk
@@ -729,17 +729,16 @@ class Perender:
             if kot is not None:
                 c_, ukr = kot
                 tg = c_; dist = max(1.8, ukr * 5.8 * L.zoom)
-                k = st["fi"] % 4
-                yaw += (0, 7, -6, 4)[k]; pitch += (0, 2, -1, 3)[k]
+                # Hapus lompatan zigzag kanan-kiri antar frasa; cukup dorong halus
                 dist *= 1 - 0.03 * ease(st["fp"])
-                yaw += 1.0 * math.sin(t * 0.45)
-                return np.array(tg, float), float(yaw), float(pitch), float(dist), fov
+                yaw += 1.2 * math.sin(t * 0.42)
+                return np.array(tg, float), float(yaw), float(pitch), float(dist), float(fov)
         if self.v.potong and not st["kepala"]:
-            k = st["fi"] % 5
-            yaw += (0, 10, -8, 6, -12)[k]; pitch += (0, 2, -2, 3, 1)[k]; dist *= (1.0, 0.94, 1.05, 0.96, 0.99)[k]
-            dist *= 1 - 0.03 * ease(st["fp"])
-        yaw += 1.0 * math.sin(t * 0.45)
-        return np.array(tg, float), float(yaw), float(pitch), float(dist), fov
+            k = st["fi"] % 3
+            yaw += (0, 3, -3)[k]; pitch += (0, 1, -1)[k]; dist *= (1.0, 0.97, 1.02)[k]
+            dist *= 1 - 0.02 * ease(st["fp"])
+        yaw += 1.2 * math.sin(t * 0.42)
+        return np.array(tg, float), float(yaw), float(pitch), float(dist), float(fov)
 
     def _kotak_fokus(self, fk, st):
         """Pusat & ukuran benda yang difokus (gabungan kotak batas di dunia)."""
@@ -769,13 +768,31 @@ class Perender:
         return max(cand) if cand else None
 
     def kamera(self, st):
-        t = st["T"]; tg, yaw, pitch, dist, fov = self._kam_param(t)
-        t0 = self._titik_ganti(t); T = self.v.transisi
-        if t0 is not None and t - t0 < T and not (t >= self.v.durasi_isi):   # transisi mulus dari pose sebelumnya
-            q = ease(ease((t - t0) / T))
-            tg0, yaw0, pitch0, dist0, _ = self._kam_param(t0 - 1e-3)
-            tg = tg0 + (tg - tg0) * q; yaw = yaw0 + (yaw - yaw0) * q; pitch = pitch0 + (pitch - pitch0) * q
-            dist = dist0 * (dist / dist0) ** q
+        """Kamera kontinu & bebas lompat (pure-function smoothing window + shortest-arc yaw)."""
+        t = st["T"]
+        win = max(0.35, min(2.0, float(self.v.transisi)))
+        t_cur = min(t, max(0.0, self.v.durasi_isi - 1e-3)) if self.v.durasi_isi > 0 else t
+        N = 13
+        _, yaw_ref, _, _, _ = self._kam_param(t_cur)
+        tg_acc = np.zeros(3, float); yaw_acc = 0.0; pitch_acc = 0.0; ldist_acc = 0.0; fov_acc = 0.0; w_tot = 0.0
+        for i in range(N):
+            u = i / (N - 1)                      # 0 (paling lama) .. 1 (saat ini)
+            ts = max(0.0, t_cur - win * (1.0 - u))
+            w = 0.5 - 0.5 * math.cos(math.pi * (0.15 + 0.85 * u))
+            tg_i, yaw_i, pitch_i, dist_i, fov_i = self._kam_param(ts)
+            # Shortest-arc angle unwrapping agar tidak pernah mutar balik / lompat kanan-kiri
+            dyaw = ((yaw_i - yaw_ref + 180.0) % 360.0) - 180.0
+            tg_acc += tg_i * w
+            yaw_acc += (yaw_ref + dyaw) * w
+            pitch_acc += pitch_i * w
+            ldist_acc += math.log(max(0.2, dist_i)) * w
+            fov_acc += fov_i * w
+            w_tot += w
+        tg = tg_acc / w_tot
+        yaw = yaw_acc / w_tot
+        pitch = pitch_acc / w_tot
+        dist = math.exp(ldist_acc / w_tot)
+        fov = fov_acc / w_tot
         y, pr = math.radians(yaw), math.radians(pitch)
         eye = tg + dist * np.array([math.sin(y) * math.cos(pr), math.sin(pr), math.cos(y) * math.cos(pr)])
         f = tg - eye; f /= np.linalg.norm(f); r = np.cross(f, [0, 1, 0]); r /= np.linalg.norm(r); u = np.cross(r, f)

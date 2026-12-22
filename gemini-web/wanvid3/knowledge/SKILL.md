@@ -76,6 +76,7 @@ Pilih `tema` yang paling cocok dengan objek cerita di `Video(judul, tema="...")`
 - **Bayangan sederhana, mulus & logis:** satu bayangan elips terarah di **atas permukaan meja/tanah** (`fy=0,045`/`0,004`, searah cahaya `kanan-atas-depan`) dari *bounding box* objek utama — **semakin dekat ke lantai semakin jelas/tajam/pekat** (`blur=4`, `α=0,52`), **semakin tinggi semakin melebar/kabur/pudar** (`blur=18`, `α→0`), dan **hilang otomatis** di `sungai`/laut terbuka, `teknologi`, atau saat terbang tinggi (`y >= 1,15`).
 - **Sambungan eksak & parent-child ketat:** semua lengan/sendi dihitung dari titik pangkal ke poros motor tanpa celah; gunakan `induk=...` ketat dan `ease_halus(c.p)` (bukan gerak linear kaku).
 - **Variasi `fokus` & label:** campur two-shot, wide shot (`None`), dan x-ray (`c.tembus`); setiap komponen baru berlabel chip (`y=430–940`) dan caption (`y=150–380`) dengan 1 kata kunci kuning per kalimat.
+- **Kamera kontinu tanpa lompat/zigzag:** `rakit.py` kini memakai filter *smoothing window* kausal (`v.transisi = 1.35`, `v.potong = False`) + *shortest-arc yaw unwrapping* — sudut kamera **tidak lagi lompat** antar-frasa atau bolak-balik hadap kanan↔kiri saat frasa pendek.
 - **Anti-glitch & anti-kedip pada objek:**
   - Pisahkan tiap permukaan bertumpuk minimal `0,015–0,03` unit agar tidak terjadi *z-fighting* / kedip.
   - **Dilarang** memakai `bening` pada bidang luas (air/sungai/lantai/meja) karena pola dithering Bayer berkedip saat kamera bergerak.
