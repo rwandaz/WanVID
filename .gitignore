@@ -30,3 +30,6 @@ thumb.png
 thumbnail.png
 thumbnail_zona_aman.png
 thumb_meta.json
+
+# Paket arsip lokal
+*.zip
