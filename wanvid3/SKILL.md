@@ -55,7 +55,10 @@ Pilih `tema` yang paling cocok dengan objek cerita di `Video(judul, tema="...")`
    - `python3 adegan.py render hasil.mp4 --vo vo.mp3 [--tempo 1.15]` *(otomatis GPU `h264_nvenc`, paksa CPU dengan `WANVID_ENCODER=cpu`)*.
    - Validasi 1 perintah: `python3 ~/.gemini/config/skills/wanvid3/scripts/cek_hasil.py hasil.mp4 --vo vo.mp3`
    - Baca `hasil_sheet_final.jpg` sekali.
-   - Kirim MP4 + `hasil_sheet_final.jpg`, caption posting santai (`Follow WanDrone Palembang!`, 4–6 tagar), komentar tersemat, dan 1 paragraf ringkasan.
+   - **Wajib langsung sertakan di pesan akhir (masing-masing dalam 1 blok kode siap *copy–paste*):**
+     1. **Caption posting singkat** (hook santai + poin ringkas + emoji + panah ➡️ + CTA persis `Follow WanDrone Palembang!` + 4–6 tagar relevan).
+     2. **Komentar tersemat** (≤140 karakter, pertanyaan singkat + 3 pilihan topik berikutnya).
+     3. **Ringkasan teknis 1 paragraf** (durasi, retensi, encoder, LUFS/peak, korelasi VO).
 
 ## Aturan Wajib (Konsistensi & Kualitas `wanvid3`)
 - Fakta teknis harus benar; jangan mengarang fungsi komponen.
