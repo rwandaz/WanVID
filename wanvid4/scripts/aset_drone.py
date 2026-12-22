@@ -197,20 +197,22 @@ def buat_orang_roblox(v, nama="pilot", pos=(0, 0.0, 0), rot=(0, 0, 0),
                       warna_kulit=(244, 204, 152), warna_baju=(48, 118, 198),
                       warna_celana=(44, 54, 72), warna_topi=(34, 46, 68),
                       warna_aksen=(245, 196, 74), skala=1.0, topi=True,
-                      gaya_baju="jaket", postur="standar", gaya_topi=None):
-    """Karakter stylized mulus & menyatu (variasi postur, gaya baju, topi/beanie/rambut, ekspresif, hidup)."""
+                      gaya_baju="jaket", postur=None, gaya_topi=None, gender="laki"):
+    """Karakter stylized mulus & menyatu (laki/perempuan, variasi postur, gaya baju, topi/beanie/rambut/hijab)."""
     bag = []
     def add(n, mesh, col, **kw):
         v.tambah(n, mesh, col, **kw)
         bag.append(n)
 
+    perempuan = str(gender).lower() in ("perempuan", "wanita", "cewek", "f", "female")
+    postur_eff = postur or ("ramping" if perempuan else "standar")
     # Variasi proporsi postur tubuh (tidak monoton satu bentuk)
     post = {
         "standar": (0.52, 0.48, 0.27, 0.325),
         "tegap": (0.58, 0.50, 0.29, 0.355),
         "ramping": (0.46, 0.49, 0.24, 0.295),
         "santai": (0.56, 0.44, 0.30, 0.345),
-    }.get(postur, (0.52, 0.48, 0.27, 0.325))
+    }.get(postur_eff, (0.52, 0.48, 0.27, 0.325))
     bw, bh, bd, shx = post
     hw = max(0.38, bw - 0.095)
     mode_kepala = gaya_topi if gaya_topi is not None else ("topi" if topi else "rambut")
@@ -319,8 +321,16 @@ def buat_orang_roblox(v, nama="pilot", pos=(0, 0.0, 0), rot=(0, 0, 0),
             induk=f"{nama}_kepala_piv", kilap=0.2)
     add(f"{nama}_mulut", kotak_halus(0.105, 0.022, 0.020, r=0.009), (168, 66, 62),
         pos=(0.0, -0.072, 0.188), induk=f"{nama}_kepala_piv", kilap=0.25)
+    if perempuan:
+        for side, sx in (("l", -0.095), ("r", 0.095)):
+            add(f"{nama}_bulu_{side}", kotak_halus(0.036, 0.012, 0.012, r=0.005), (30, 24, 24),
+                pos=(sx, 0.034, 0.194), rot=(0, 0, -24 if side == "l" else 24),
+                induk=f"{nama}_kepala_piv", kilap=0.15)
+            add(f"{nama}_pipi_{side}", silinder(0.028, 0.012, seg=12), (242, 148, 146),
+                pos=(sx * 1.12, -0.038, 0.178), rot=(90, 0, 0),
+                induk=f"{nama}_kepala_piv", kilap=0.08)
 
-    # Variasi kepala: topi baseball / beanie rajut / rambut rapi
+    # Variasi kepala: topi baseball / beanie rajut / hijab / rambut rapi (laki & perempuan)
     if mode_kepala == "topi":
         add(f"{nama}_topi_kubah", mesh_topi, warna_topi,
             pos=(0.0, 0.04, -0.005), induk=f"{nama}_kepala_piv", kilap=0.16)
@@ -328,16 +338,34 @@ def buat_orang_roblox(v, nama="pilot", pos=(0, 0.0, 0), rot=(0, 0, 0),
             pos=(0.0, 0.145, 0.205), induk=f"{nama}_kepala_piv", kilap=0.35)
         add(f"{nama}_topi_lidah", kotak_halus(0.30, 0.028, 0.22, r=0.014), warna_topi,
             pos=(0.0, 0.095, 0.22), rot=(10, 0, 0), induk=f"{nama}_kepala_piv", kilap=0.18)
+        if perempuan:
+            add(f"{nama}_kuncir", bubut([(0.001, -0.22), (0.042, -0.20), (0.058, -0.08), (0.046, 0.02), (0.001, 0.04)], seg=16, halus=True),
+                (38, 32, 30), pos=(0.0, 0.02, -0.215), rot=(26, 0, 0),
+                induk=f"{nama}_kepala_piv", kilap=0.16)
     elif mode_kepala == "beanie":
         add(f"{nama}_beanie", mesh_beanie, warna_topi,
             pos=(0.0, 0.045, -0.006), induk=f"{nama}_kepala_piv", kilap=0.10)
         add(f"{nama}_beanie_lipat", silinder(0.220, 0.055, seg=24), warna_aksen,
             pos=(0.0, 0.09, -0.004), induk=f"{nama}_kepala_piv", kilap=0.12)
+        if perempuan:
+            add(f"{nama}_rambut_bawah", kotak_halus(0.42, 0.20, 0.18, r=0.07), (38, 32, 30),
+                pos=(0.0, -0.10, -0.11), induk=f"{nama}_kepala_piv", kilap=0.14)
+    elif mode_kepala == "hijab":
+        add(f"{nama}_hijab_kubah", mesh_beanie, warna_topi,
+            pos=(0.0, 0.02, -0.014), induk=f"{nama}_kepala_piv", kilap=0.12)
+        add(f"{nama}_hijab_leher", kotak_halus(0.46, 0.22, 0.28, r=0.09), warna_topi,
+            pos=(0.0, -0.15, -0.015), induk=f"{nama}_kepala_piv", kilap=0.12)
     else:
         add(f"{nama}_rambut", mesh_topi, (38, 32, 30),
             pos=(0.0, 0.05, -0.012), induk=f"{nama}_kepala_piv", kilap=0.18)
-        add(f"{nama}_poni", kotak_halus(0.24, 0.065, 0.12, r=0.03), (38, 32, 30),
-            pos=(0.02, 0.145, 0.145), rot=(14, -8, 0), induk=f"{nama}_kepala_piv", kilap=0.18)
+        if perempuan:
+            add(f"{nama}_rambut_belakang", kotak_halus(0.44, 0.34, 0.22, r=0.09), (38, 32, 30),
+                pos=(0.0, -0.06, -0.085), induk=f"{nama}_kepala_piv", kilap=0.16)
+            add(f"{nama}_poni", kotak_halus(0.28, 0.06, 0.11, r=0.028), (38, 32, 30),
+                pos=(0.0, 0.148, 0.142), rot=(12, -5, 0), induk=f"{nama}_kepala_piv", kilap=0.18)
+        else:
+            add(f"{nama}_poni", kotak_halus(0.24, 0.065, 0.12, r=0.03), (38, 32, 30),
+                pos=(0.02, 0.145, 0.145), rot=(14, -8, 0), induk=f"{nama}_kepala_piv", kilap=0.18)
 
     return bag
 
