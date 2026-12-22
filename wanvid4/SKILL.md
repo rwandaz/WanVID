@@ -8,7 +8,7 @@ description: "wanvid4 = generasi terbaru WanVID (evolusi wanvid3): animasi rakit
 Folder skill: `~/.gemini/config/skills/wanvid4/` (otomatis terdeteksi juga di `~/.claude/skills/wanvid4/` atau lewat `WANVID4_DIR`).
 
 ## Peningkatan Baru di `wanvid4`
-1. **Cakram *motion-blur* baling-baling (`blur_*` + `blur_rim_*`):** otomatis aktif di `aset_drone.py` saat `spin_rad >= 10 rad/dtk` — baling-baling cepat terlihat mulus di `30fps` tanpa *strobing*.
+1. **Temporal *motion blur* + cakram putar baling-baling (`blur_*` + `blur_rim_*`):** *motion blur* ringan (`v.motion_blur = 0.28`, nonaktifkan dengan `--no-blur`) otomatis menghaluskan scene 3D & latar **tanpa membuat caption/label buram**; cakram *motion-blur* rotor otomatis aktif di `aset_drone.py` saat `spin_rad >= 10 rad/dtk`.
 2. **Preset kamera siap pakai (`scripts/kamera_presets.py`):** `orbit_halus()`, `dolly_in()`, `drone_follow()`, `wide_reveal()`, `focus_detail()` — hemat token & bebas sudut buruk.
 3. **Mode uji cepat `--draft`:** `python3 adegan.py render hasil.mp4 --vo vo.mp3 --draft` (`15fps`, 2× lebih cepat) untuk cek *timing* gerak & VO sebelum render final `30fps`.
 4. **Mewarisi seluruh fitur terbaik `wanvid3`:** multi-lokasi `tema` per `Langkah`, cahaya parallax, kamera kontinu *Hann-window* + *shortest-arc yaw*, bayangan elips logis, `komponen_halus.py`, `aset_drone.py`, dan outro bersih **WanDrone Palembang**.

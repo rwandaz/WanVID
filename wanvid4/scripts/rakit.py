@@ -1004,6 +1004,15 @@ class Perender:
             sm_ = cv2.GaussianBlur(sm_, (0, 0), 3.5)
             img += cv2.resize(sm_, (W, H), interpolation=cv2.INTER_LINEAR) * 0.65
         img = np.clip(img, 0, 255).astype(np.uint8)
+        # Temporal motion blur ringan pada scene 3D+latar (caption & label tetap tajam!)
+        mblur = float(getattr(v, "motion_blur", 0.28))
+        if mblur > 0.01 and not getattr(v, "tanpa_caption", False):
+            prev_s = getattr(self, "_prev_scene", None)
+            prev_t = getattr(self, "_prev_scene_t", -99.0)
+            if prev_s is not None and 0.0 < (t - prev_t) < 0.12:
+                img = cv2.addWeighted(img, 1.0 - mblur, prev_s, mblur, 0)
+            self._prev_scene = img.copy()
+            self._prev_scene_t = t
         im = Image.fromarray(img); d = ImageDraw.Draw(im)
         # label
         for nama, val in st["labels"].items():
@@ -1843,6 +1852,7 @@ def utama(vid, argv=None):
     if "--tanpa-outro" in a and vid.langkah and vid.langkah[-1].outro: vid.outro = False; vid.langkah.pop()
     tempo = float(arg("--tempo")) if "--tempo" in a else (1.0 if vid.waktu_manual else 1.15)
     if "--tanpa-sfx" in a: vid.tanpa_sfx = True
+    if "--no-blur" in a: vid.motion_blur = 0.0
     if "--draft" in a: vid.fps_render = 15
     if vo: vo = percepat_vo(vo, tempo)
     if not a or a[0] == "naskah": print(naskah_vo(vid)); return
