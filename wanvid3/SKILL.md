@@ -48,7 +48,7 @@ Pilih `tema` yang paling cocok dengan objek cerita di `Video(judul, tema="...")`
    - Jalankan `python3 adegan.py naskah` dan `python3 adegan.py waktu` (pastikan isi ≥40 dtk).
    - **Kirim naskah ke pengguna dulu** dalam **1 blok kode** siap ElevenLabs (`Multilingual v2, stability ±0,45, speed 1,05–1,10`). **Jangan buat `stills` atau render MP4 sebelum naskah disetujui.**
 2. **Tahap 2 — Pratinjau 1× (setelah naskah OK):**
-   - Bangun objek detail dengan helper (`kotak_halus`, `kapsul`, `rumah_silinder`, `bubut`, `flens`, `lingkar_baut`, `baut`, `sirip_aksial`, `pelat_nama`, `sudu_lembar`, `roda_gigi`, `sapuan`).
+   - Bangun objek detail dengan helper siap pakai (`scripts/komponen_halus.py` + `scripts/aset_drone.py`: `buat_drone_lipat`, `pose_drone_lipat`, `buat_tutup_gimbal`, `buat_smart_controller`, `buat_landing_pad`, `buat_tas_drone`, `buat_meja_bengkel`, `buat_alam_outdoor` — **jauh lebih hemat token** dan 100% konsisten).
    - Jalankan `python3 adegan.py stills` → baca `sheet.jpg` & `thumbnail_zona_aman.png` sekali.
    - Tautkan ke pengguna dan minta VO bila belum dikirim.
 3. **Tahap 3 — Render sekali setelah VO masuk:**

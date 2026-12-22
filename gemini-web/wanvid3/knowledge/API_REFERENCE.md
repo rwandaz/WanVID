@@ -1,6 +1,32 @@
 # Referensi API `wanvid3` (Dokumentasi Teks Murni)
 
-> Dokumen ini hanya berisi referensi spesifikasi API untuk menulis naskah dan teks kode `adegan.py` yang akan dijalankan pengguna secara lokal di komputernya. Tidak ada skrip yang perlu dieksekusi di Gemini Web.
+> Dokumen referensi API untuk menulis naskah dan teks kode `adegan.py` yang dijalankan lokal. Tidak ada skrip yang dieksekusi di Gemini Web.
+
+## Pustaka Drone & Properti Siap Pakai (`aset_drone`)
+
+- `buat_meja_bengkel(v)` — Alas meja bengkel luas & mat kerja anti-z-fighting.
+- `buat_alam_outdoor(v)` — Tanah rata y=0 + bukit & pohon di latar belakang.
+- `buat_landing_pad(v)` — Landing pad oktagonal rata di atas tanah_rata tanpa z-fighting.
+- `buat_drone_lipat(v, pos=(0, 0.72, 0))` — Drone lipat 1-kamera 3-axis (2 sensor bulat penuh, perut pelindung gimbal, 4 lampu navigasi).
+- `buat_tutup_gimbal(v)` — Tutup gimbal kubah melengkung halus (bukan kotak!) + 4 pengait snap-latch luar.
+- `buat_smart_controller(v, pos=(0, 0.3, 1.72), rot=(58, 0, 0))` — Remote RC layar menyatu (tanpa merek) + 2 antena pipih mengarah ke atas.
+- `buat_tas_drone(v)` — Tas drone penuh yang menutupi 100% seluruh badan drone terlipat.
+- `nav_denyut(c, freq=1.2)` — Denyut lembut lampu navigasi (anti-strobo, <=1.5 Hz).
+- `pose_drone_lipat(c, k_total=1.0, mode='buka', spin_rad=22.0)` — Urutan mekanisme asli: buka depan->belakang, lipat belakang->depan; baling-baling cepat saat terbang!
+
+## Bentuk Lengkung Halus & Easing (`komponen_halus`)
+
+- `ease_halus(p: float)` — Smoothstep kubik 0..1 (tenang di awal & akhir, tanpa hentakan).
+- `ease_out_kubik(p: float)`
+- `ease_back_halus(p: float, s: float=1.25)`
+- `bodi_aerodinamis(sx=0.95, sy=0.38, sz=1.55, seg=28)` — Badan drone/kendaraan aerodinamis halus (bukan balok) dari profil bubut elipsoidal.
+- `lengan_taper(panjang=1.25, r_pangkal=0.095, r_ujung=0.062, seg=20)` — Lengan silinder meruncing halus (sepanjang sumbu X).
+- `blower_pir(skala=1.0, seg=28)` — Bola air blower karet berbentuk pir organik (lebih realistis dari kapsul).
+- `kain_lembut(sx=0.62, sz=0.5, tinggi_lipat=0.045, nx=14, nz=12)` — Kain microfiber tipis dengan lipatan gelombang lembut.
+- `tas_empuk(sx=2.3, sy=0.72, sz=1.65)` — Casing tas drone dengan sudut membulat lembut (bukan balok tajam).
+- `bukit_kecil(r=1.8, h=0.55, seg=24)` — Gundukan tanah/rumput halus untuk adegan outdoor alam.
+- `pohon_halus(tinggi=2.2, r_tajuk=0.68, seg=20)` — Pohon outdoor sederhana (batang silinder + tajuk bertingkat lembut).
+- `gedung_kota(w=1.2, d=1.2, h=3.2)` — Siluet gedung bertingkat ringan untuk latar kota/pemetaan.
 
 ## Mesin Utama (`rakit`)
 
@@ -86,7 +112,7 @@
   - `._kam_param(self, t)` — Parameter kamera mentah (target, yaw, pitch, jarak, fov) pada waktu t, tanpa transisi.
   - `._kotak_fokus(self, fk, st)` — Pusat & ukuran benda yang difokus (gabungan kotak batas di dunia).
   - `._titik_ganti(self, t)` — Waktu ganti frasa/langkah terakhir sebelum t (awal transisi).
-  - `.kamera(self, st)`
+  - `.kamera(self, st)` — Kamera kontinu & bebas lompat (pure-function smoothing window + shortest-arc yaw).
   - `.proyeksi(self, VP, pts)`
   - `.frame(self, t)`
   - `._air(self, lay, an, zb, airp, t)` — Air bergaya pixel-art seperti referensi: tubuh biru bening (tengah lebih tembus, tepi lebih terang),
@@ -124,20 +150,6 @@
 - `naskah_vo(vid)` — Naskah untuk ElevenLabs: satu kalimat per baris (frasa digabung, tanda * dibuang).
 - `percepat_vo(vo, tempo, keluar=None)` — Percepat VO tanpa mengubah nada (atempo). Nama keluaran mengikuti nama VO supaya tidak tertukar.
 - `utama(vid, argv=None)` — CLI: python adegan.py naskah | waktu | stills [t1,t2,..] | render hasil.mp4
-
-## Bentuk Lengkung Halus & Easing (`komponen_halus`)
-
-- `ease_halus(p: float)` — Smoothstep kubik 0..1 (tenang di awal & akhir, tanpa hentakan).
-- `ease_out_kubik(p: float)`
-- `ease_back_halus(p: float, s: float=1.25)`
-- `bodi_aerodinamis(sx=0.95, sy=0.38, sz=1.55, seg=28)` — Badan drone/kendaraan aerodinamis halus (bukan balok) dari profil bubut elipsoidal.
-- `lengan_taper(panjang=1.25, r_pangkal=0.095, r_ujung=0.062, seg=20)` — Lengan silinder meruncing halus (sepanjang sumbu X).
-- `blower_pir(skala=1.0, seg=28)` — Bola air blower karet berbentuk pir organik (lebih realistis dari kapsul).
-- `kain_lembut(sx=0.62, sz=0.5, tinggi_lipat=0.045, nx=14, nz=12)` — Kain microfiber tipis dengan lipatan gelombang lembut.
-- `tas_empuk(sx=2.3, sy=0.72, sz=1.65)` — Casing tas drone dengan sudut membulat lembut (bukan balok tajam).
-- `bukit_kecil(r=1.8, h=0.55, seg=24)` — Gundukan tanah/rumput halus untuk adegan outdoor alam.
-- `pohon_halus(tinggi=2.2, r_tajuk=0.68, seg=20)` — Pohon outdoor sederhana (batang silinder + tajuk bertingkat lembut).
-- `gedung_kota(w=1.2, d=1.2, h=3.2)` — Siluet gedung bertingkat ringan untuk latar kota/pemetaan.
 
 ## Outro WanDrone Palembang (`outro_wandrone`)
 
