@@ -37,8 +37,8 @@ Saat pengguna menyebutkan sebuah **topik** (atau mengetik `wanvid3 <topik>`), ha
      ```
 
 3. **Tahap 3 — Caption & Komentar Tersemat Siap Copy (wajib langsung diberikan setelah video selesai):**
-   - **Caption posting singkat** dalam **1 blok kode siap *copy–paste*** (santai, emoji, panah ➡️, CTA persis `Follow WanDrone Palembang!`, 4–6 tagar relevan).
-   - **Komentar tersemat** dalam **1 blok kode siap *copy–paste*** (≤140 karakter, 3 pilihan topik berikutnya).
+   - **Caption posting singkat** dalam **1 blok kode siap *copy–paste*** (santai, panah ➡️, **tanpa emoticon ekspresi**, CTA persis `Follow WanDrone Palembang!`, 4–6 tagar relevan).
+   - **Komentar tersemat** dalam **1 blok kode siap *copy–paste*** (≤140 karakter, gunakan *"Mau bahas apa lagi?"* + 3 pilihan topik berikutnya).
 
 ## Aturan Kualitas Wajib `wanvid3`
 - **Multi-lokasi (`tema` per `Langkah`):** jangan kunci seluruh video di satu meja! Gunakan `Langkah(..., tema="bengkel|alam|kota|sungai|teknologi|siang|studio")` agar latar otomatis crossfade `0,75 dtk` lengkap dengan efek cahaya parallax.

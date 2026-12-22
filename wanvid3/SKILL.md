@@ -56,8 +56,8 @@ Pilih `tema` yang paling cocok dengan objek cerita di `Video(judul, tema="...")`
    - Validasi 1 perintah: `python3 ~/.gemini/config/skills/wanvid3/scripts/cek_hasil.py hasil.mp4 --vo vo.mp3`
    - Baca `hasil_sheet_final.jpg` sekali.
    - **Wajib langsung sertakan di pesan akhir (masing-masing dalam 1 blok kode siap *copy–paste*):**
-     1. **Caption posting singkat** (hook santai + poin ringkas + emoji + panah ➡️ + CTA persis `Follow WanDrone Palembang!` + 4–6 tagar relevan).
-     2. **Komentar tersemat** (≤140 karakter, pertanyaan singkat + 3 pilihan topik berikutnya).
+     1. **Caption posting singkat** (hook santai + poin ringkas + panah ➡️ + **tanpa emoticon ekspresi** + CTA persis `Follow WanDrone Palembang!` + 4–6 tagar relevan).
+     2. **Komentar tersemat** (≤140 karakter, gunakan *"Mau bahas apa lagi?"* + 3 pilihan topik berikutnya).
      3. **Ringkasan teknis 1 paragraf** (durasi, retensi, encoder, LUFS/peak, korelasi VO).
 
 ## Aturan Wajib (Konsistensi & Kualitas `wanvid3`)
