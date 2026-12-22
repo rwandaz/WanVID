@@ -8,7 +8,7 @@ description: "wanvid4 = generasi terbaru WanVID (evolusi wanvid3): animasi rakit
 Folder skill: `~/.gemini/config/skills/wanvid4/` (otomatis terdeteksi di `~/.claude/skills/wanvid4/` atau `WANVID4_DIR`).
 
 ## Alur (3 Langkah — Langsung Eksekusi, Tanpa Basa-Basi)
-1. **Buat naskah** → tulis `adegan.py` dari `scripts/adegan_template.py`, cek `naskah` & `waktu`, kirim naskah ElevenLabs dalam **1 blok kode** (`Multilingual v2, stability ±0,45, speed 1,05–1,10`). Tunggu OK.
+1. **Buat naskah** → tulis `adegan.py` dari `scripts/adegan_template.py`, cek `naskah` & `waktu`, kirim persis output `python3 adegan.py naskah` dalam **1 blok kode** (`Multilingual v2, stability ±0,45, speed 1,05–1,10`) — **baris terakhir WAJIB `Follow WanDrone Palembang!`**. Tunggu OK.
 2. **Buat sheet** → jalankan `python3 adegan.py stills`, cek `sheet.jpg` & `thumbnail_zona_aman.png`, kirim tautan & minta VO.
 3. **Upload voice → render** → jalankan `python3 adegan.py render hasil.mp4 --vo vo.mp3` *(GPU `h264_nvenc`, opsional `--draft` 15fps)* + `cek_hasil.py hasil.mp4 --vo vo.mp3`. Langsung kirim:
    - tautan MP4 + `hasil_sheet_final.jpg`
@@ -22,7 +22,7 @@ Folder skill: `~/.gemini/config/skills/wanvid4/` (otomatis terdeteksi di `~/.cla
 - Masalah: `Tapi ...` (wajib ada visual masalah).
 - Solusi: `Jadi ...` / `Yuk ...` → `Itulah ...` (ulangi 4–8×).
 - Penutup wajib: `Selamat! | Kamu baru saja membuat | *[BENDA]*!` atau `Selamat! | Kamu baru saja | *melakukan [AKSI]*!` (`selamat=True`).
-- CTA otomatis oleh mesin (jangan tulis di `cerita()`): `Follow WanDrone Palembang!`
+- **CTA WAJIB** di baris terakhir naskah ElevenLabs & di akhir video: **`Follow WanDrone Palembang!`** (mesin `rakit.py` menambahkannya otomatis ke `adegan.py naskah` selama `v.outro = True` — jangan dihapus, dan jangan tulis ganda di dalam `cerita()`).
 - Durasi isi: **≥40 dtk** (+2,65 dtk intro + 3,40 dtk outro). Pendek 40–55 dtk (±110–140 kata, 10–13 langkah); panjang 90–106 dtk.
 - Tulis tanda baca jelas sebelum `|`, hindari nomor regulasi/singkatan kaku untuk TTS.
 
