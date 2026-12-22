@@ -36,6 +36,6 @@ Folder skill: `~/.gemini/config/skills/wanvid4/` (otomatis terdeteksi di `~/.cla
 ## Aturan Visual Wajib
 - Multi-lokasi (`tema` per `Langkah`), siluet bersih minim tumpukan kotak, *wide shot* utuh saat terbang (tanpa ujung terpotong), pisahkan ruang bila ada 2 objek.
 - Drone lipat: 2 sensor depan bulat penuh, `perut_drone`, gimbal 1 kamera 3-axis, 4 lampu navigasi denyut lembut (`≤1,5 Hz`), buka depan→belakang, masuk tas sudah terlipat penuh (*twist-fold* `rx=±180°` + bilah & `tip_*` rapat), tutup gimbal kubah halus + pengait *snap-latch* luar, Smart Controller layar bawah + 2 antena pipih ke atas, `landing_pad` di atas `tanah_rata`, tas menutup penuh.
-- Orang/pilot: karakter stylized membulat bertopi & ekspresif (`buat_orang_roblox` + `pose_orang_roblox`: bernapas, menoleh, siku/lengan luwes, ekspresi `senang`/`fokus`/`kaget`/`bangga`/`serius` — tidak kaku/mengotak).
+- Orang/pilot: karakter stylized membulat bertopi & ekspresif (`buat_orang_roblox` + `pose_orang_roblox`: bernapas, menoleh, siku/lengan luwes, ekspresi `senang`/`fokus`/`kaget`/`bangga`/`serius` — tidak kaku/mengotak). Saat drone terbang (`spin_rad > 0`), orang **wajib berada jauh** dari drone (pisahkan posisi & ketinggian dengan jarak aman, jangan pernah tumpang tindih atau terkena baling-baling/bodi drone).
 - Baling-baling cepat saat terbang (`spin_rad=22.0`, cakram *motion-blur* otomatis aktif).
 - Anti-glitch: jarak permukaan bertumpuk ≥`0,015–0,03`, dilarang `bening` pada bidang luas, dilarang `sin(c.T * f)` dengan `f > 3`, tanpa merek/logo asli, tanpa konfeti/karakter pemandu.
