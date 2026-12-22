@@ -13,20 +13,10 @@ Folder skill: `~/.gemini/config/skills/wanvid4/` (otomatis terdeteksi juga di `~
 3. **Mode uji cepat `--draft`:** `python3 adegan.py render hasil.mp4 --vo vo.mp3 --draft` (`15fps`, 2× lebih cepat) untuk cek *timing* gerak & VO sebelum render final `30fps`.
 4. **Mewarisi seluruh fitur terbaik `wanvid3`:** multi-lokasi `tema` per `Langkah`, cahaya parallax, kamera kontinu *Hann-window* + *shortest-arc yaw*, bayangan elips logis, `komponen_halus.py`, `aset_drone.py`, dan outro bersih **WanDrone Palembang**.
 
-## Alur Kerja Ringkas (Hemat Token)
-1. **Tahap 1 — Naskah dulu (stop & tunggu koreksi):**
-   - Riset fakta akurat, buat folder proyek & salin `scripts/adegan_template.py` → `adegan.py` (pilih `tema` per `Langkah`).
-   - Rumus naskah orang kedua (`kamu`): **`Kalau kamu…` → `Tapi…` → `Jadi…`/`Yuk…` → `Itulah…` → `Selamat! Kamu baru saja…`**.
-   - Durasi isi ≥40 dtk (+2,65 dtk intro + 3,40 dtk outro). Pisahkan frasa 2–4 kata dengan `|`, satu `*kata kunci*` per kalimat, hindari singkatan kaku untuk TTS, jangan tulis `Follow WanDrone Palembang!` di `cerita()`.
-   - Jalankan `python3 adegan.py naskah` & `python3 adegan.py waktu`, lalu kirim naskah siap ElevenLabs dalam **1 blok kode** (`Multilingual v2, stability ±0,45, speed 1,05–1,10`). **Stop & tunggu koreksi sebelum membuat `stills` / render.**
-2. **Tahap 2 — Pratinjau 1× (setelah naskah OK):**
-   - Pakai helper siap pakai dari `aset_drone.py`, `komponen_halus.py`, dan `kamera_presets.py`.
-   - Jalankan `python3 adegan.py stills` → baca `sheet.jpg` & `thumbnail_zona_aman.png` sekali.
-   - Tautkan ke pengguna dan minta VO bila belum masuk.
-3. **Tahap 3 — Render (opsional `--draft` dulu, lalu final 1× setelah VO masuk):**
-   - Uji cepat: `python3 adegan.py render draft.mp4 --vo vo.mp3 --draft`
-   - Render final: `python3 adegan.py render hasil.mp4 --vo vo.mp3` *(otomatis GPU `h264_nvenc`, paksa CPU dengan `WANVID_ENCODER=cpu`)*
-   - Validasi: `python3 ~/.gemini/config/skills/wanvid4/scripts/cek_hasil.py hasil.mp4 --vo vo.mp3`
+## Alur Kerja (3 Langkah Simpel)
+1. **Buat naskah** → riset singkat, susun `cerita()` rumus **`Kalau kamu…` → `Tapi…` → `Jadi…`/`Yuk…` → `Itulah…` → `Selamat! Kamu baru saja…`** (isi ≥40 dtk, frasa dipisah `|`, 1 `*kata kunci*` per kalimat, hindari singkatan kaku, jangan tulis `Follow WanDrone Palembang!`). Jalankan `python3 adegan.py naskah` & `waktu`, lalu kirim naskah ElevenLabs dalam **1 blok kode** (`Multilingual v2, stability ±0,45, speed 1,05–1,10`). **Tunggu koreksi/OK.**
+2. **Buat sheet** → rakit objek dengan `aset_drone.py`, `komponen_halus.py`, dan `kamera_presets.py`, jalankan `python3 adegan.py stills`, cek `sheet.jpg` & `thumbnail_zona_aman.png` sekali, lalu kirim ke pengguna dan minta file VO.
+3. **Upload voice → langsung render final** → jalankan `python3 adegan.py render hasil.mp4 --vo vo.mp3` *(otomatis GPU `h264_nvenc`)* + `cek_hasil.py hasil.mp4 --vo vo.mp3`. *(Opsional bila diminta preview cepat: tambahkan `--draft`.)*
    - **Wajib langsung sertakan di pesan akhir (masing-masing dalam 1 blok kode siap *copy–paste*):**
      1. **Caption posting singkat** (hook santai + poin ringkas + panah ➡️ + **tanpa emoticon ekspresi** + CTA persis `Follow WanDrone Palembang!` + 4–6 tagar relevan).
      2. **Komentar tersemat** (≤140 karakter, gunakan *"Mau bahas apa lagi?"* + 3 pilihan topik berikutnya).
