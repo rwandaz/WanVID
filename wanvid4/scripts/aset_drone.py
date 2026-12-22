@@ -9,7 +9,7 @@ Pemakaian di adegan.py:
 """
 import math
 import numpy as np
-from rakit import Mesh, bubut, kotak_halus, silinder, cincin, kapsul, rumah_silinder
+from rakit import Mesh, bubut, kotak_halus, silinder, cincin, kapsul, bola, rumah_silinder
 from komponen_halus import ease_halus, tas_empuk, pohon_halus, bukit_kecil
 
 
@@ -194,42 +194,134 @@ def pose_drone_lipat(c, k_total=1.0, mode="buka", spin_rad=22.0):
 
 
 def buat_orang_roblox(v, nama="pilot", pos=(0, 0.0, 0), rot=(0, 0, 0),
-                      warna_kulit=(244, 206, 118), warna_baju=(64, 128, 196),
-                      warna_celana=(48, 56, 72), skala=1.0):
-    """Karakter orang bergaya Roblox klasik (kepala/badan/lengan/kaki kotak membulat, bersendi rapi)."""
-    v.tambah(f"{nama}", kotak_halus(0.01, 0.01, 0.01), warna_baju, pos=pos, rot=rot, skala=skala, kilap=0.0)
-    # Kaki kiri & kanan bersendi di pinggul (y=0.68)
-    for side, sx in (("l", -0.17), ("r", 0.17)):
-        v.tambah(f"{nama}_kaki_{side}", kotak_halus(0.28, 0.66, 0.28, r=0.03), warna_celana,
-                 pos=(sx, 0.34, 0.0), induk=nama, kilap=0.14)
-    # Torso kotak membulat (y=1.02)
-    v.tambah(f"{nama}_badan", kotak_halus(0.64, 0.68, 0.32, r=0.04), warna_baju,
-             pos=(0.0, 1.02, 0.0), induk=nama, kilap=0.18)
-    # Lengan kiri & kanan (pivot di bahu)
-    for side, sx in (("l", -0.47), ("r", 0.47)):
-        v.tambah(f"{nama}_bahu_{side}", kapsul(0.06, 0.02), warna_baju,
-                 pos=(sx, 1.24, 0.0), induk=nama, kilap=0.15)
-        v.tambah(f"{nama}_lengan_{side}", kotak_halus(0.26, 0.62, 0.26, r=0.03), warna_kulit,
-                 pos=(0.0, -0.22, 0.0), induk=f"{nama}_bahu_{side}", kilap=0.18)
-    # Kepala silinder-membulat ala Roblox + 2 mata + senyum sederhana
-    v.tambah(f"{nama}_kepala", silinder(0.21, 0.38, seg=20), warna_kulit,
-             pos=(0.0, 1.56, 0.0), induk=nama, kilap=0.22)
-    for side, sx in (("l", -0.075), ("r", 0.075)):
-        v.tambah(f"{nama}_mata_{side}", silinder(0.024, 0.02, seg=10), (20, 22, 28),
-                 pos=(sx, 1.60, 0.205), rot=(90, 0, 0), induk=nama, kilap=0.6)
-    v.tambah(f"{nama}_mulut", kotak_halus(0.11, 0.024, 0.02, r=0.008), (28, 28, 34),
-             pos=(0.0, 1.49, 0.205), induk=nama, kilap=0.3)
-    return [
-        nama, f"{nama}_badan", f"{nama}_kepala", f"{nama}_mata_l", f"{nama}_mata_r", f"{nama}_mulut",
-        f"{nama}_kaki_l", f"{nama}_kaki_r",
-        f"{nama}_bahu_l", f"{nama}_lengan_l", f"{nama}_bahu_r", f"{nama}_lengan_r",
-    ]
+                      warna_kulit=(244, 204, 152), warna_baju=(48, 118, 198),
+                      warna_celana=(44, 54, 72), warna_topi=(34, 46, 68),
+                      warna_aksen=(245, 196, 74), skala=1.0, topi=True):
+    """Karakter pilot stylized mulus & menyatu (tidak bulat terpisah, bertopi, ekspresif, hidup)."""
+    bag = []
+    def add(n, mesh, col, **kw):
+        v.tambah(n, mesh, col, **kw)
+        bag.append(n)
+
+    # Profil halus satu-kesatuan (bubut) agar tidak muncul garis outline bola-bola bertumpuk
+    mesh_kaki = bubut([
+        (0.001, -0.58), (0.082, -0.57), (0.095, -0.44),
+        (0.106, -0.22), (0.118, -0.02), (0.110, 0.06), (0.001, 0.075),
+    ], seg=22, halus=True)
+    mesh_lengan = bubut([
+        (0.001, -0.50), (0.068, -0.49), (0.078, -0.40),
+        (0.072, -0.24), (0.086, -0.06), (0.090, 0.02), (0.062, 0.07), (0.001, 0.08),
+    ], seg=20, halus=True)
+    mesh_kepala = bubut([
+        (0.001, -0.21), (0.10, -0.205), (0.175, -0.14), (0.205, -0.02),
+        (0.202, 0.11), (0.165, 0.195), (0.09, 0.228), (0.001, 0.235),
+    ], seg=26, halus=True)
+    mesh_topi = bubut([
+        (0.212, 0.02), (0.216, 0.07), (0.200, 0.145),
+        (0.155, 0.205), (0.082, 0.240), (0.001, 0.248),
+    ], seg=26, halus=True)
+
+    # Root
+    add(nama, kotak_halus(0.001, 0.001, 0.001), warna_baju, pos=pos, rot=rot, skala=skala, kilap=0.0)
+
+    # Kaki satu-kesatuan mulus + sepatu rapi (pivot di pinggul y=0.68)
+    for side, sx in (("l", -0.125), ("r", 0.125)):
+        add(f"{nama}_kaki_{side}", kotak_halus(0.001, 0.001, 0.001), warna_celana,
+            pos=(sx, 0.68, 0.0), induk=nama, kilap=0.0)
+        add(f"{nama}_kaki_m_{side}", mesh_kaki, warna_celana,
+            pos=(0.0, 0.0, 0.0), induk=f"{nama}_kaki_{side}", kilap=0.14)
+        add(f"{nama}_sepatu_{side}", kotak_halus(0.19, 0.125, 0.27, r=0.05), (46, 54, 70),
+            pos=(0.0, -0.60, 0.045), induk=f"{nama}_kaki_{side}", kilap=0.18)
+
+    # Pivot badan atas (bernapas & condong halus)
+    add(f"{nama}_torso_piv", kotak_halus(0.001, 0.001, 0.001), warna_baju,
+        pos=(0.0, 0.66, 0.0), induk=nama, kilap=0.0)
+    # Pinggang / panggul celana menyatukan kedua kaki + sabuk tipis rapi
+    add(f"{nama}_pinggul", kotak_halus(0.47, 0.19, 0.255, r=0.065), warna_celana,
+        pos=(0.0, 0.04, 0.0), induk=f"{nama}_torso_piv", kilap=0.14)
+    add(f"{nama}_sabuk", kotak_halus(0.485, 0.042, 0.268, r=0.014), (32, 36, 44),
+        pos=(0.0, 0.118, 0.0), induk=f"{nama}_torso_piv", kilap=0.22)
+    add(f"{nama}_gesper", kotak_halus(0.072, 0.048, 0.022, r=0.008), warna_aksen,
+        pos=(0.0, 0.118, 0.136), induk=f"{nama}_torso_piv", kilap=0.50)
+    # Badan tunggal membulat halus + aksen ritsleting tipis
+    add(f"{nama}_badan", kotak_halus(0.52, 0.50, 0.27, r=0.095), warna_baju,
+        pos=(0.0, 0.365, 0.0), induk=f"{nama}_torso_piv", kilap=0.16)
+    add(f"{nama}_zip", kotak_halus(0.028, 0.38, 0.022, r=0.009), warna_aksen,
+        pos=(0.0, 0.365, 0.136), induk=f"{nama}_torso_piv", kilap=0.35)
+
+    # Lengan satu-kesatuan mulus (tanpa bola bahu/siku/tangan terpisah)
+    for side, sx in (("l", -0.325), ("r", 0.325)):
+        add(f"{nama}_bahu_{side}", kotak_halus(0.001, 0.001, 0.001), warna_baju,
+            pos=(sx, 0.50, 0.0), induk=f"{nama}_torso_piv", kilap=0.0)
+        add(f"{nama}_lengan_{side}", mesh_lengan, warna_baju,
+            pos=(0.0, 0.0, 0.0), induk=f"{nama}_bahu_{side}", kilap=0.16)
+        add(f"{nama}_siku_{side}", kotak_halus(0.001, 0.001, 0.001), warna_kulit,
+            pos=(0.0, -0.49, 0.0), induk=f"{nama}_bahu_{side}", kilap=0.0)
+        add(f"{nama}_tangan_{side}", bola(0.072, seg=16), warna_kulit,
+            pos=(0.0, -0.02, 0.0), induk=f"{nama}_siku_{side}", kilap=0.20)
+
+    # Leher menyatu & pivot kepala
+    add(f"{nama}_leher", silinder(0.078, 0.14, seg=18), warna_kulit,
+        pos=(0.0, 0.63, 0.0), induk=f"{nama}_torso_piv", kilap=0.16)
+    add(f"{nama}_kepala_piv", kotak_halus(0.001, 0.001, 0.001), warna_kulit,
+        pos=(0.0, 0.85, 0.0), induk=f"{nama}_torso_piv", kilap=0.0)
+    # Kepala satu-kesatuan halus
+    add(f"{nama}_kepala", mesh_kepala, warna_kulit,
+        pos=(0.0, 0.0, 0.0), induk=f"{nama}_kepala_piv", kilap=0.20)
+
+    # Wajah ekspresif bersih (mata berkilau, alis dinamis, senyum hangat)
+    for side, sx in (("l", -0.072), ("r", 0.072)):
+        add(f"{nama}_mata_{side}", bola(0.028, seg=14), (22, 24, 32),
+            pos=(sx, 0.015, 0.186), induk=f"{nama}_kepala_piv", kilap=0.75)
+        add(f"{nama}_kilau_{side}", bola(0.010, seg=10), (255, 255, 255),
+            pos=(sx + 0.009, 0.025, 0.210), induk=f"{nama}_kepala_piv", kilap=0.9)
+        add(f"{nama}_alis_{side}", kotak_halus(0.068, 0.019, 0.016, r=0.007), (42, 34, 30),
+            pos=(sx, 0.075, 0.192), rot=(0, 0, -6 if side == "l" else 6),
+            induk=f"{nama}_kepala_piv", kilap=0.2)
+    add(f"{nama}_mulut", kotak_halus(0.105, 0.022, 0.020, r=0.009), (168, 66, 62),
+        pos=(0.0, -0.072, 0.188), induk=f"{nama}_kepala_piv", kilap=0.25)
+
+    # Topi pilot pas kepala (kubah menyatu + lidah ke depan + aksen emas)
+    if topi:
+        add(f"{nama}_topi_kubah", mesh_topi, warna_topi,
+            pos=(0.0, 0.04, -0.005), induk=f"{nama}_kepala_piv", kilap=0.16)
+        add(f"{nama}_topi_strip", kotak_halus(0.105, 0.036, 0.022, r=0.011), warna_aksen,
+            pos=(0.0, 0.145, 0.205), induk=f"{nama}_kepala_piv", kilap=0.35)
+        add(f"{nama}_topi_lidah", kotak_halus(0.30, 0.028, 0.22, r=0.014), warna_topi,
+            pos=(0.0, 0.095, 0.22), rot=(10, 0, 0), induk=f"{nama}_kepala_piv", kilap=0.18)
+
+    return bag
 
 
-def pose_orang_roblox(c, nama="pilot", ang_lengan_l=0.0, ang_lengan_r=0.0, jalan=0.0):
-    """Animasi halus bahu/kaki karakter Roblox (jalan=0 diam, jalan>0 ayun tenang)."""
-    sw = math.sin(c.T * 2.2) * 16.0 * jalan
-    c.pose(f"{nama}_bahu_l", rot=(ang_lengan_l - sw, 0, 0))
-    c.pose(f"{nama}_bahu_r", rot=(ang_lengan_r + sw, 0, 0))
-    c.pose(f"{nama}_kaki_l", rot=(sw, 0, 0))
-    c.pose(f"{nama}_kaki_r", rot=(-sw, 0, 0))
+def pose_orang_roblox(c, nama="pilot", ang_lengan_l=-6.0, ang_lengan_r=-6.0, jalan=0.0,
+                      ekspresi="senang", ang_kepala=(0.0, 0.0, 0.0), siku_l=0.0, siku_r=0.0):
+    """Animasi hidup karakter pilot (bernapas, menoleh halus, ayun lengan luwes, ekspresi wajah)."""
+    t = c.T
+    napas = math.sin(t * 2.1)
+    sw = math.sin(t * 2.4) * 18.0 * jalan
+    bob = abs(math.sin(t * 2.4)) * 0.026 * jalan + napas * 0.010
+    # Torso hidup: bernapas + condong halus
+    c.pose(f"{nama}_torso_piv", pos=(0.0, 0.66 + bob, 0.0),
+           rot=(napas * 1.4 + 2.5 * jalan, math.sin(t * 1.1) * 3.0, math.sin(t * 1.3) * 1.2))
+    # Kepala ikut menoleh lembut
+    kx, ky, kz = ang_kepala
+    c.pose(f"{nama}_kepala_piv",
+           rot=(kx + math.sin(t * 1.6) * 2.2, ky + math.sin(t * 0.95) * 4.5, kz + math.sin(t * 1.2) * 2.0))
+    # Bahu natural (sedikit membuka ke luar)
+    c.pose(f"{nama}_bahu_l", rot=(ang_lengan_l - sw, 0, -9.0 - napas * 1.6))
+    c.pose(f"{nama}_bahu_r", rot=(ang_lengan_r + sw, 0, 9.0 + napas * 1.6))
+    # Kaki
+    c.pose(f"{nama}_kaki_l", rot=(sw, 0, -1.5))
+    c.pose(f"{nama}_kaki_r", rot=(-sw, 0, 1.5))
+    # Ekspresi alis & mulut
+    ek = {
+        "senang": (0.078, -6.0, 6.0, (1.05, 1.15, 1.0), -0.072),
+        "fokus": (0.064, 10.0, -10.0, (0.78, 0.72, 1.0), -0.076),
+        "kaget": (0.095, -14.0, 14.0, (0.62, 1.85, 1.0), -0.080),
+        "bangga": (0.084, -10.0, 10.0, (1.18, 1.25, 1.0), -0.069),
+        "serius": (0.066, 14.0, -14.0, (0.88, 0.70, 1.0), -0.078),
+    }.get(ekspresi, (0.078, -6.0, 6.0, (1.05, 1.15, 1.0), -0.072))
+    ay, rz_l, rz_r, sm, my = ek
+    c.pose(f"{nama}_alis_l", pos=(-0.072, ay, 0.192), rot=(0, 0, rz_l))
+    c.pose(f"{nama}_alis_r", pos=(0.072, ay, 0.192), rot=(0, 0, rz_r))
+    c.pose(f"{nama}_mulut", pos=(0.0, my, 0.188), skala=sm)
