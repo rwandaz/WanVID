@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Proto Three.js PBR x wanvid4 (9:16)</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0d1430; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    #caption {
+      position: fixed; top: 88px; left: 48px; right: 48px;
+      font-family: "Poppins", "DejaVu Sans", sans-serif;
+      font-weight: 800; font-size: 38px; line-height: 1.25;
+      color: #f3ecdd; text-shadow: 0 4px 16px rgba(13,20,48,0.65);
+      pointer-events: none;
+    }
+    #caption .hl {
+      background: #fcd563; color: #0d1430;
+      padding: 2px 12px; border-radius: 10px;
+      text-shadow: none; display: inline-block;
+    }
+    #chip {
+      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
+      font-family: "Poppins", "DejaVu Sans", sans-serif;
+      font-weight: 700; font-size: 18px; letter-spacing: 0.3px;
+      color: #0d1430; background: #f3ecdd;
+      padding: 10px 22px; border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(13,20,48,0.35);
+      pointer-events: none;
+    }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "/three/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div id="caption"></div>
+  <div id="chip">Three.js PBR × wanvid4 · Age of Palembang</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { buildTextures, buildRumahLimas, buildBoat, buildPalm, buildTropical, buildBambooProp, buildBoulderProp, buildSemakProp, buildFlagpoleProp } from '/wanvid5/scripts/engine_aop.js';
+
+    const params = new URLSearchParams(location.search);
+    const W = parseInt(params.get('w') || '720', 10);
+    const H = parseInt(params.get('h') || '1280', 10);
+    const DUR = parseFloat(params.get('dur') || '8.0');
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(W, H, false);
+    renderer.setPixelRatio(1);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    document.body.prepend(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#27476e');
+    scene.fog = new THREE.Fog('#c9dceb', 58, 165);
+
+    const camera = new THREE.PerspectiveCamera(40, W / H, 0.5, 320);
+
+    // Three-point tropical riverside lighting (golden hour Palembang)
+    scene.add(new THREE.HemisphereLight('#dceeff', '#7c6244', 1.15));
+    const sun = new THREE.DirectionalLight('#ffefc8', 2.25);
+    sun.position.set(-42, 68, 36);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -52; sun.shadow.camera.right = 52;
+    sun.shadow.camera.top = 52; sun.shadow.camera.bottom = -52;
+    sun.shadow.bias = -0.0004;
+    scene.add(sun);
+
+    const fill = new THREE.DirectionalLight('#9dc5eb', 0.65);
+    fill.position.set(45, 28, -38);
+    scene.add(fill);
+
+    // Sky gradient dome
+    const skyCanvas = document.createElement('canvas');
+    skyCanvas.width = 4; skyCanvas.height = 256;
+    const sctx = skyCanvas.getContext('2d');
+    const grad = sctx.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#13274c');
+    grad.addColorStop(0.45, '#3b6ea5');
+    grad.addColorStop(0.72, '#9ec4e0');
+    grad.addColorStop(1.0, '#f3d4a2');
+    sctx.fillStyle = grad; sctx.fillRect(0, 0, 4, 256);
+    const skyTex = new THREE.CanvasTexture(skyCanvas);
+    skyTex.colorSpace = THREE.SRGBColorSpace;
+    scene.add(new THREE.Mesh(
+      new THREE.SphereGeometry(200, 24, 16),
+      new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
+    ));
+
+    const tex = buildTextures();
+
+    // Riverbank land + Sungai Musi water plane
+    const land = new THREE.Mesh(
+      new THREE.BoxGeometry(110, 4, 54),
+      new THREE.MeshStandardMaterial({ color: '#6b9444', map: tex.leaf, roughness: 0.96 })
+    );
+    land.position.set(0, -2.0, -14);
+    land.receiveShadow = true;
+    scene.add(land);
+
+    const bankLip = new THREE.Mesh(
+      new THREE.BoxGeometry(110, 1.8, 3.2),
+      new THREE.MeshStandardMaterial({ color: '#8f6c47', map: tex.stone, roughness: 0.94 })
+    );
+    bankLip.position.set(0, -1.0, 13.0);
+    bankLip.receiveShadow = true;
+    scene.add(bankLip);
+
+    const waterMat = new THREE.MeshStandardMaterial({
+      color: '#2c6f82', roughness: 0.28, metalness: 0.22,
+    });
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(180, 90, 24, 12), waterMat);
+    water.rotation.x = -Math.PI / 2;
+    water.position.set(0, -0.8, 52);
+    water.receiveShadow = true;
+    scene.add(water);
+
+    // Hero Era III Rumah Limas + Era I Rumah Limas
+    const limasHero = buildRumahLimas(tex, 3, 3);
+    limasHero.position.set(0, 0, -4);
+    scene.add(limasHero);
+
+    const limasKayu = buildRumahLimas(tex, 1, 1);
+    limasKayu.scale.setScalar(0.72);
+    limasKayu.position.set(-22, 0, -10);
+    limasKayu.rotation.y = 0.24;
+    scene.add(limasKayu);
+
+    // Environment props from Age of Palembang
+    const palm1 = buildPalm(tex, 0.95, 1); palm1.position.set(16, 0, -2); scene.add(palm1);
+    const palm2 = buildPalm(tex, 0.78, 3); palm2.position.set(-14, 0, 5); scene.add(palm2);
+    const trop1 = buildTropical(tex, 0.85, 2); trop1.position.set(22, 0, -14); scene.add(trop1);
+    const bamboo = buildBambooProp(tex); bamboo.position.set(-11, 0, -15); scene.add(bamboo);
+    const stone = buildBoulderProp(tex); stone.position.set(10, -0.2, 9); scene.add(stone);
+    const bush1 = buildSemakProp(tex); bush1.position.set(-9, 0, 6); scene.add(bush1);
+    const flag = buildFlagpoleProp(tex); flag.position.set(11.5, 0, 2.5); scene.add(flag);
+
+    // Boats gliding on Sungai Musi
+    const boat1 = buildBoat(tex, 3, 'e');
+    boat1.position.set(-18, -1.6, 22);
+    boat1.scale.setScalar(0.9);
+    scene.add(boat1);
+
+    const boat2 = buildBoat(tex, 2, 'w');
+    boat2.position.set(22, -1.6, 30);
+    boat2.scale.setScalar(0.78);
+    scene.add(boat2);
+
+    const capEl = document.getElementById('caption');
+    const beats = [
+      { end: 0.36, html: 'Kalau kamu lihat <span class="hl">Rumah Limas</span> di tepi Sungai Musi.' },
+      { end: 0.70, html: 'Ini dirender pakai <span class="hl">Three.js PBR</span> dari Age of Palembang.' },
+      { end: 1.01, html: 'Selamat! Pipeline <span class="hl">wanvid4 9:16</span> sudah jalan!' },
+    ];
+
+    function smooth(p) { return p * p * (3 - 2 * p); }
+
+    window.setFrame = function (t) {
+      const p = Math.max(0, Math.min(1, t / DUR));
+
+      // Smooth orbit -> dolly -> wide reveal (ala kamera_presets.py wanvid4)
+      let ang, dist, height, ty;
+      if (p < 0.5) {
+        const k = smooth(p / 0.5);
+        ang = -0.52 + k * 0.72;
+        dist = 74 - k * 12;
+        height = 24 - k * 3;
+        ty = 11.0;
+      } else {
+        const k = smooth((p - 0.5) / 0.5);
+        ang = 0.20 + k * 0.42;
+        dist = 62 + k * 16;
+        height = 21 + k * 9;
+        ty = 10.5;
+      }
+      camera.position.set(Math.sin(ang) * dist, height, Math.cos(ang) * dist + 4);
+      camera.lookAt(0, ty, 0);
+
+      // Gentle river motion
+      boat1.position.x = -26 + p * 52;
+      boat1.position.y = -1.6 + Math.sin(t * 1.8) * 0.22;
+      boat1.rotation.z = Math.sin(t * 1.3) * 0.03;
+
+      boat2.position.x = 28 - p * 48;
+      boat2.position.y = -1.6 + Math.sin(t * 1.5 + 1.2) * 0.18;
+
+      const b = beats.find((x) => p <= x.end) || beats[beats.length - 1];
+      capEl.innerHTML = b.html;
+
+      renderer.render(scene, camera);
+    };
+
+    window.setFrame(0);
+    window.__READY = true;
+  </script>
+</body>
+</html>
