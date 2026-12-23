@@ -39,6 +39,9 @@ Folder skill: `/run/media/rwanda/Rwanda/RWD/DRONE/PROJECT APP DRONE/SKILL AI/Wan
    node ~/.gemini/config/skills/wanvid5/scripts/render_three.mjs --scene scene.html --dur <DUR> --out hasil.mp4 --vo vo.mp3
    ```
 
+## Hemat Token (`stage_three.js`)
+Selalu gunakan `stage_three.js` + `templates/scene_template.html` (~50 baris saja per video, setara `adegan_template.py` di `wanvid4`). Jangan menulis ulang boilerplate HTML/CSS caption, renderer, lighting, sky dome, atau `__VALIDATE` di dalam `scene.html`.
+
 ## Modul di `wanvid5/scripts/`
-- Mesin 3D Three.js PBR: `engine_aop.js`, `orang_three.js`, `cek_tabrakan.js`, `render_three.mjs`, `buat_paket_stills.py`.
+- Mesin 3D Three.js PBR: `stage_three.js`, `engine_aop.js`, `orang_three.js`, `cek_tabrakan.js`, `render_three.mjs`, `buat_paket_stills.py`.
 - Salinan penuh modul `wanvid4`: `rakit.py`, `adegan_template.py`, `aset_drone.py`, `kamera_presets.py`, `komponen_halus.py`, `gaya_fyp4.py`, `intro_thumbnail.py`, `outro_wandrone.py`, `thumb_fyp4.py`, `cek_hasil.py`.
