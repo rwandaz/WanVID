@@ -8,6 +8,12 @@ description: "wanvid5 = generasi mandiri WanVID berbasis Python + raster.c (bisa
 Folder skill: `/run/media/rwanda/Rwanda/RWD/DRONE/PROJECT APP DRONE/SKILL AI/WanVID/wanvid5/` (symlink `~/.gemini/config/skills/wanvid5/` & `~/.claude/skills/wanvid5/`).  
 **Berjalan penuh 100% Python + C (`raster.c`) + `ffmpeg`** — cocok untuk **Claude gratisan (`claude.ai`)** maupun PC lokal, **tanpa aset dari Age of Palembang**, dan **`wanvid4` tidak diubah sama sekali**.
 
+## Mode Hemat Token (WAJIB di Langkah 2 — `sheet.jpg`)
+- **DILARANG** membaca penuh `rakit.py` (110 KB) atau `aset_drone.py` (36 KB). Langsung tulis `adegan.py` dari `scripts/adegan_template.py`.
+- Gabung validasi + render sheet dalam **1 perintah**: `python3 ~/.claude/skills/wanvid5/scripts/cek_logika.py adegan.py && python3 adegan.py stills`.
+- **Cek `sheet.jpg` maksimal 1×** (hanya perbaiki bila ada bug fatal: objek terpotong/tumpang tindih/melayang). Jangan mengulang loop render sheet berkali-kali.
+- Keluaran Langkah 2 cukup **singkat**: tautan `sheet.jpg` + `thumbnail_zona_aman.png` + minta VO.
+
 ## Alur (3 Langkah — Langsung Eksekusi, Hemat Token)
 1. **Buat naskah** → tulis `adegan.py` dari `scripts/adegan_template.py` (~56 baris), cek `naskah` & `waktu`, kirim persis output `python3 adegan.py naskah` dalam **1 blok kode** (`Multilingual v2, stability ±0,45, speed 1,05–1,10`) — **baris terakhir WAJIB `Follow WanDrone Palembang!`**. Tunggu OK.
 2. **Validasi & Buat sheet** → jalankan:
