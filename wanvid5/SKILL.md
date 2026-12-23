@@ -14,12 +14,16 @@ Folder skill: `/run/media/rwanda/Rwanda/RWD/DRONE/PROJECT APP DRONE/SKILL AI/Wan
 - Outro bersih **WanDrone Palembang** (`@wan.drone.plg` + `@wan.drone` + Following, `3,40 dtk`) dibuat lewat `outro_wandrone.py` dan otomatis ditempel ke akhir `sheet.jpg`.
 - Encoding GPU **`h264_nvenc`** (`-g 30 -bf 0 -movflags +faststart`), mode cepat `--draft` 15fps.
 
-## Aturan Konsistensi, Logika & Anti-Tembus (WAJIB)
-1. **Air agak transparan PBR:** gunakan `buildRiverWater(tex, ...)` dari `engine_aop.js` (`transparent: true, opacity: 0.72, depthWrite: false, roughness: 0.14`) lengkap dengan **dasar sungai** (`bedY = -3.8`). Tiang dermaga wajib memanjang sampai `bedY`, perahu & buaya terkunci di `waterY`.
-2. **Karakter detail & bervariasi (`orang_three.js`):** gunakan `buatOrang({ konteks, gender, postur, gaya_baju, bawahan, penutup, ekspresi, skala })` dan `poseOrang(...)`. Preset `KONTEKS_PAKAIAN`: `pilot`, `teknisi`, `petani`, `nelayan`, `adat`, `adat_perempuan`, `tetua`, `umkm`, `warga`, `wisatawan`, `resmi`. Jangan pakai 1 seragam untuk semua tokoh; kaki wajib menapak `groundY` (`y=0`).
-3. **Variasi & detail objek:** tambahkan `buildEcengGondok`, `buildBoatWake`, lentera, karung/properti tepian, dan variasi `seed`/rotasi/skala antar bangunan/pohon agar tidak monoton.
-4. **Validator otomatis (`cek_tabrakan.js`):** daftarkan `window.__VALIDATE = () => validateScene(...)` di setiap `scene.html`. `render_three.mjs --stills` wajib mencetak `[VALIDASI] OK` (0 tabrakan `Box3`, 0 objek melayang, 0 kamera terhalang `Raycaster`) sebelum `sheet.jpg` dikirim ke pengguna.
-5. **Jarak aman:** karakter wajib berjarak aman dari baling-baling drone, perahu bergerak, dan buaya.
+## Aturan Konsistensi, Logika, Multi-Lokasi & Anti-Tembus (WAJIB)
+1. **Wajib Multi-Lokasi & Multi-Objek (Dilarang 1 Tempat / 1 Objek):**
+   - Setiap video **wajib berpindah ke minimal 3–4 lokasi/panggung 3D berbeda** mengikuti alur cerita (gunakan `setLokasiAktif(scene, stages, nama)` dari `engine_aop.js` agar suasana langit, kabut, pencahayaan, dan objek benar-benar berganti antar bab — misalnya `sungai`, `dermaga_pasar`, `hutan_rawa`, `desa_adat`, `panggung`, `kota`, `bengkel`, `alam`, atau `grid`).
+   - Dilarang keras seluruh video hanya berputar-putar di 1 tempat yang sama atau hanya menampilkan 1 objek tunggal. Setiap lokasi **wajib memiliki minimal 3–5 jenis objek berbeda** (bangunan/properti utama + pepohonan/alam + properti aktivitas + karakter `orang_three.js`).
+   - Bila cerita memuat penjelasan peta/mekanisme/inspeksi, sertakan **1–2 adegan `grid`** (seperti `wanvid4`), jangan dipakai di semua adegan.
+2. **Air agak transparan PBR:** gunakan `buildRiverWater(tex, ...)` dari `engine_aop.js` (`transparent: true, opacity: 0.72, depthWrite: false, roughness: 0.14`) lengkap dengan **dasar sungai** (`bedY = -3.8`). Tiang dermaga wajib memanjang sampai `bedY`, perahu & buaya terkunci di `waterY`.
+3. **Karakter detail & bervariasi (`orang_three.js`):** gunakan `buatOrang({ konteks, gender, postur, gaya_baju, bawahan, penutup, ekspresi, skala })` dan `poseOrang(...)`. Preset `KONTEKS_PAKAIAN`: `pilot`, `teknisi`, `petani`, `nelayan`, `adat`, `adat_perempuan`, `tetua`, `umkm`, `warga`, `wisatawan`, `resmi`. Jangan pakai 1 seragam untuk semua tokoh; kaki wajib menapak `groundY` (`y=0`).
+4. **Variasi & detail objek:** tambahkan `buildEcengGondok`, `buildBoatWake`, lentera, karung/properti tepian, dan variasi `seed`/rotasi/skala antar bangunan/pohon agar tidak monoton.
+5. **Validator otomatis (`cek_tabrakan.js`):** daftarkan `window.__VALIDATE = () => validateScene(...)` di setiap `scene.html`. `render_three.mjs --stills` wajib mencetak `[VALIDASI] OK` (0 tabrakan `Box3`, 0 objek melayang, 0 kamera terhalang `Raycaster`) sebelum `sheet.jpg` dikirim ke pengguna.
+6. **Jarak aman:** karakter wajib berjarak aman dari baling-baling drone, perahu bergerak, dan buaya.
 
 ## Alur (3 Langkah — Persis `wanvid4`)
 1. **Buat naskah** → ikuti rumus `wanvid4` (frasa 2–4 kata dipisah `|`, 1 `*kata kunci*` per kalimat, `Kalau kamu ... → Tapi ... → Jadi ... → Selamat!`, baris terakhir wajib `Follow WanDrone Palembang!`). Tunggu OK.

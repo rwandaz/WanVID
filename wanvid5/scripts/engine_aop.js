@@ -560,8 +560,28 @@ export function buildBoatWake() {
     line.rotation.x = -Math.PI / 2;
     line.rotation.z = i === 0 ? 0.16 : -0.16;
     line.position.set(-10, 0.06, i === 0 ? 2.2 : -2.2);
-    g.add(line);
+  g.add(line);
   }
   return g;
+}
+
+/**
+ * Pengatur multi-lokasi / multi-scene untuk wanvid5:
+ * Hanya 1 panggung aktif yang tampil pada saat tertentu (bebas tumpang tindih antar tempat),
+ * sekaligus otomatis menyesuaikan warna langit & kabut sesuai suasana lokasi.
+ */
+export function setLokasiAktif(scene, stages, namaAktif) {
+  for (const [nama, data] of Object.entries(stages)) {
+    const aktif = nama === namaAktif;
+    if (data.group) data.group.visible = aktif;
+    if (aktif) {
+      if (data.bg && scene.background?.set) scene.background.set(data.bg);
+      if (data.fog && scene.fog) {
+        scene.fog.color.set(data.fog);
+        if (data.fogNear != null) scene.fog.near = data.fogNear;
+        if (data.fogFar != null) scene.fog.far = data.fogFar;
+      }
+    }
+  }
 }
 
