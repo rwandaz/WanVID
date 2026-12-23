@@ -39,9 +39,10 @@ Folder skill: `/run/media/rwanda/Rwanda/RWD/DRONE/PROJECT APP DRONE/SKILL AI/Wan
    node ~/.gemini/config/skills/wanvid5/scripts/render_three.mjs --scene scene.html --dur <DUR> --out hasil.mp4 --vo vo.mp3
    ```
 
-## Hemat Token (`stage_three.js`)
-Selalu gunakan `stage_three.js` + `templates/scene_template.html` (~50 baris saja per video, setara `adegan_template.py` di `wanvid4`). Jangan menulis ulang boilerplate HTML/CSS caption, renderer, lighting, sky dome, atau `__VALIDATE` di dalam `scene.html`.
+## Hemat Token (`stage_three.js`) & Mode Claude Gratisan
+- Selalu gunakan `stage_three.js` + `templates/scene_template.html` (~56 baris saja per video, setara `adegan_template.py` di `wanvid4`). Jangan menulis ulang boilerplate HTML/CSS caption, renderer, lighting, sky dome, atau `__VALIDATE` di dalam `scene.html`.
+- **Mode Claude.ai (gratisan / tanpa Chromium lokal):** jangan menyuruh pengguna pindah ke Claude Code. Tetap selesaikan Langkah 1 (naskah) dan buat `scene.html` (memakai CDN `three@0.170.0` di `importmap` agar bisa langsung diputar sebagai preview HTML). Saat dirender di PC lokal dengan `render_three.mjs`, URL CDN otomatis dialihkan ke `/three/` lokal (offline + GPU `h264_nvenc`).
 
 ## Modul di `wanvid5/scripts/`
-- Mesin 3D Three.js PBR: `stage_three.js`, `engine_aop.js`, `orang_three.js`, `cek_tabrakan.js`, `render_three.mjs`, `buat_paket_stills.py`.
+- Mesin 3D Three.js PBR: `stage_three.js`, `engine_aop.js`, `aset_drone_three.js` (port 1:1 drone lipat, tutup gimbal kubah + pengait, Smart Controller 2 antena, landing pad, & cakram motion-blur dari `aset_drone.py`), `orang_three.js`, `cek_tabrakan.js`, `render_three.mjs`, `buat_paket_stills.py`.
 - Salinan penuh modul `wanvid4`: `rakit.py`, `adegan_template.py`, `aset_drone.py`, `kamera_presets.py`, `komponen_halus.py`, `gaya_fyp4.py`, `intro_thumbnail.py`, `outro_wandrone.py`, `thumb_fyp4.py`, `cek_hasil.py`.

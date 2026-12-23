@@ -71,6 +71,17 @@ const server = http.createServer((req, res) => {
     return;
   }
   const ext = path.extname(filePath);
+  if (filePath === SCENE_PATH && ext === ".html") {
+    // Saat dirender lokal oleh render_three.mjs, otomatis alihkan CDN three -> /three/ lokal (offline)
+    let html = fs.readFileSync(filePath, "utf8");
+    html = html.replace(
+      /https?:\/\/(?:cdn\.jsdelivr\.net\/npm|unpkg\.com|esm\.sh)\/three(?:@[^/"]+)?\/build\/three\.module\.js/g,
+      "/three/build/three.module.js"
+    );
+    res.writeHead(200, { "Content-Type": MIME[ext] });
+    res.end(html);
+    return;
+  }
   res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
   fs.createReadStream(filePath).pipe(res);
 });
