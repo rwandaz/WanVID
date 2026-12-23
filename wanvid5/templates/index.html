@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>wanvid5 — Template Adegan PBR Three.js (9:16)</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #07101f;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #wrap {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      max-width: 1080px;
+      max-height: 1920px;
+    }
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <canvas id="gl"></canvas>
+    <canvas id="hud"></canvas>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { createSceneCore, terrainHeight } from "../scripts/scene_core.js";
+    import { createPBRMaterialLibrary } from "../scripts/textures_pbr.js";
+    import {
+      orbit_halus, dolly_in, drone_follow, wide_reveal, focus_detail,
+      evalHannCamera, applyCameraPose,
+    } from "../scripts/kamera_presets.js";
+    import {
+      buatDroneLipat, poseDroneLipat, buatLandingPad,
+      buatSmartController, buatTasDrone, buatMejaBengkel,
+    } from "../scripts/aset_drone.js";
+    import { buatKarakter, poseKarakter } from "../scripts/karakter.js";
+    import { buatTerrain } from "../scripts/lingkungan.js";
+    import {
+      INTRO_DUR, OUTRO_DUR,
+      drawCaptionWanvid, drawIntroThumbnail, drawOutroWanDrone,
+    } from "../scripts/overlays.js";
+
+    // =========================================================================
+    // KONFIGURASI PROYEK (Ubah sesuai adegan mengikuti aturan wanvid4)
+    // =========================================================================
+    const W = 1080;
+    const H = 1920;
+    const INTRO_TITLE = "RAKET *DRONE* LIPAT";
+    const INTRO_SUB = "WanDrone Palembang";
+
+    // Setiap langkah mengikuti rumus wanvid4: Kalau kamu -> Tapi -> Jadi -> Selamat!
+    const STEPS = [
+      {
+        start: INTRO_DUR,
+        end: INTRO_DUR + 7.5,
+        tema: "bengkel",
+        eyebrow: "Langkah 1",
+        caption: "Kalau kamu buka *tas drone* baru,",
+        cam: orbit_halus({ target: [0, 0.9, 0], yaw_a: 24, yaw_b: 40, pitch: 18, jarak: 9.2 }),
+        buka: 0.0, spin: 0.0, droneY: 0.94, pilotDist: 3.4,
+      },
+      {
+        start: INTRO_DUR + 7.5,
+        end: INTRO_DUR + 15.0,
+        tema: "grid",
+        eyebrow: "Inspeksi",
+        caption: "Tapi pastikan *lengan depan* terbuka dulu!",
+        cam: focus_detail({ target: [0, 1.0, 0.45], yaw: 20, pitch: 16, jarak: 6.4 }),
+        buka: 0.6, spin: 0.0, droneY: 1.02, pilotDist: 3.4,
+      },
+      {
+        start: INTRO_DUR + 15.0,
+        end: INTRO_DUR + 23.0,
+        tema: "alam",
+        eyebrow: "Siap Terbang",
+        caption: "Jadi letakkan di *landing pad* rata,",
+        cam: dolly_in({ target: [0, 0.6, 0], yaw: 30, pitch: 16, jarak_a: 10.5, jarak_b: 7.8 }),
+        buka: 1.0, spin: 0.0, droneY: 0.03, pilotDist: 3.6,
+      },
+      {
+        start: INTRO_DUR + 23.0,
+        end: INTRO_DUR + 31.5,
+        tema: "alam",
+        eyebrow: "Lepas Landas",
+        caption: "Lalu *baling-baling* berputar penuh!",
+        cam: drone_follow({ target: [0, 1.4, 0], yaw_a: 26, yaw_b: 14, pitch: 15, jarak: 13.4 }),
+        buka: 1.0, spin: 22.0, droneY: 1.65, pilotDist: 4.5,
+      },
+      {
+        start: INTRO_DUR + 31.5,
+        end: INTRO_DUR + 40.0,
+        tema: "siang",
+        eyebrow: "Selamat!",
+        caption: "Kamu baru saja *menerbangkan drone*!",
+        cam: wide_reveal({ target: [0, 1.2, 0], yaw_a: 26, yaw_b: 12, pitch_a: 16, pitch_b: 22, jarak_a: 12.6, jarak_b: 14.5 }),
+        buka: 1.0, spin: 22.0, droneY: 2.1, pilotDist: 4.8,
+      },
+    ];
+
+    const CONTENT_END = STEPS[STEPS.length - 1].end;
+    const TOTAL_DUR = CONTENT_END + OUTRO_DUR;
+
+    // =========================================================================
+    // SETUP RENDERER & SCENE
+    // =========================================================================
+    const glCanvas = document.getElementById("gl");
+    const hudCanvas = document.getElementById("hud");
+    glCanvas.width = hudCanvas.width = W;
+    glCanvas.height = hudCanvas.height = H;
+    const hud = hudCanvas.getContext("2d");
+
+    const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(W, H, false);
+    renderer.setPixelRatio(1);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(32, W / H, 0.1, 200);
+    const core = createSceneCore(THREE, renderer, scene, "bengkel", 2026);
+    const mats = createPBRMaterialLibrary(THREE);
+
+    // Environs
+    const terrainAlam = buatTerrain(THREE, { mode: "alam", seed: 515 });
+    const terrainStudio = buatTerrain(THREE, { mode: "flat", seed: 101 });
+    scene.add(terrainAlam.group, terrainStudio.group);
+
+    // Props & Hero
+    const meja = buatMejaBengkel(THREE, mats);
+    scene.add(meja);
+
+    const pad = buatLandingPad(THREE, mats, 1.25);
+    pad.position.set(0, 0.005, 0);
+    scene.add(pad);
+
+    const tas = buatTasDrone(THREE, mats);
+    tas.group.position.set(-1.65, 0, -0.8);
+    tas.group.rotation.y = 0.35;
+    scene.add(tas.group);
+
+    const controller = buatSmartController(THREE, mats);
+    controller.position.set(1.45, 0.92, 0.5);
+    scene.add(controller);
+
+    const drone = buatDroneLipat(THREE, mats);
+    scene.add(drone.root);
+
+    // Karakter sesuai KONTEKS_PAKAIAN (selalu jauh saat spin > 0!)
+    const pilot = buatKarakter(THREE, { konteks: "pilot", scale: 1.0 });
+    pilot.root.position.set(-3.6, 0, 1.8);
+    pilot.root.rotation.y = 0.9;
+    scene.add(pilot.root);
+
+    function findStep(t) {
+      return STEPS.find((s) => t >= s.start && t < s.end) || STEPS[STEPS.length - 1];
+    }
+
+    function renderAt(tRaw) {
+      const t = Math.max(0, Math.min(TOTAL_DUR, tRaw));
+      const idx = Math.max(0, STEPS.findIndex((s) => t >= s.start && t < s.end));
+      const step = STEPS[idx] || STEPS[STEPS.length - 1];
+      const nextStep = STEPS[idx + 1] || step;
+
+      // Crossfade tema smoothly over the last 0.85s of a step
+      const remain = step.end - t;
+      const mix = remain < 0.85 && step.tema !== nextStep.tema ? 1 - Math.max(0, remain) / 0.85 : 0;
+      core.applyTema(step.tema, nextStep.tema, mix);
+      core.updateAtmosphere(t);
+
+      // Toggle outdoor terrain vs studio/grid/bengkel props
+      const isOutdoor = step.tema === "alam" || step.tema === "siang" || step.tema === "sungai";
+      terrainAlam.group.visible = isOutdoor;
+      terrainStudio.group.visible = !isOutdoor;
+      meja.visible = step.tema === "bengkel";
+      controller.visible = step.tema === "bengkel";
+      pad.visible = isOutdoor || step.tema === "grid";
+      tas.group.visible = step.tema === "bengkel" || step.tema === "alam";
+      tas.group.position.y = step.tema === "bengkel" ? 0.92 : terrainHeight(-1.65, -0.8, isOutdoor ? "alam" : "flat");
+
+      // Drone & pilot placement (safe distance when spinning!)
+      const hoverOsc = step.spin > 0 ? Math.sin(t * 1.9) * 0.08 : 0;
+      poseDroneLipat(drone, {
+        buka: step.buka,
+        spinRad: step.spin,
+        t,
+        y: step.droneY + hoverOsc,
+        pitch: step.spin > 0 ? Math.sin(t * 1.2) * 0.04 : 0,
+        roll: step.spin > 0 ? Math.cos(t * 1.1) * 0.04 : 0,
+      });
+
+      pilot.root.visible = isOutdoor;
+      if (isOutdoor) {
+        const px = -step.pilotDist * 0.85;
+        const pz = step.pilotDist * 0.5;
+        pilot.root.position.set(px, terrainHeight(px, pz, "alam"), pz);
+        poseKarakter(pilot, { t, gestur: step.spin > 0 ? "pegang_kontroler" : "santai" });
+      }
+      terrainAlam.update(t);
+
+      // Continuous Hann-window camera
+      const camPose = evalHannCamera(STEPS, Math.min(Math.max(t, INTRO_DUR), CONTENT_END - 0.01));
+      applyCameraPose(camera, camPose);
+      renderer.render(scene, camera);
+
+      // HUD / Overlay layer (100% wanvid4 style)
+      hud.clearRect(0, 0, W, H);
+      if (t < INTRO_DUR) {
+        drawIntroThumbnail(hud, W, H, {
+          title: INTRO_TITLE,
+          subtitle: INTRO_SUB,
+          alpha: t > INTRO_DUR - 0.4 ? (INTRO_DUR - t) / 0.4 : 1.0,
+        });
+      } else if (t < CONTENT_END) {
+        drawCaptionWanvid(hud, W, H, { eyebrow: step.eyebrow, text: step.caption });
+      } else {
+        drawOutroWanDrone(hud, W, H, (t - CONTENT_END) / OUTRO_DUR);
+      }
+    }
+
+    // Deterministic hook for frame capture & QA
+    window.WANVID5_META = { width: W, height: H, duration: TOTAL_DUR, steps: STEPS };
+    window.seekTo = (t) => renderAt(t);
+
+    // Live preview loop when opened in browser
+    const t0 = performance.now();
+    renderAt(0);
+    if (!window.__WANVID_HEADLESS__) {
+      const tick = () => {
+        const elapsed = ((performance.now() - t0) / 1000) % TOTAL_DUR;
+        renderAt(elapsed);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  </script>
+</body>
+</html>
