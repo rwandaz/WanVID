@@ -193,18 +193,98 @@ def pose_drone_lipat(c, k_total=1.0, mode="buka", spin_rad=22.0):
             c.pose(f"blur_{tag}", skala=0.001)
 
 
+# Preset pakaian kontekstual siap pakai (bisa dioverride per argumen di buat_orang_roblox)
+KONTEKS_PAKAIAN = {
+    "pilot": {
+        "gaya_baju": "jaket", "gaya_topi": "topi", "bawah": "celana",
+        "warna_baju": (42, 92, 168), "warna_celana": (38, 46, 62),
+        "warna_topi": (30, 42, 62), "warna_aksen": (245, 196, 74),
+    },
+    "teknisi": {
+        "gaya_baju": "rompi", "gaya_topi": "helm", "bawah": "celana",
+        "warna_baju": (214, 132, 42), "warna_celana": (44, 52, 64),
+        "warna_topi": (242, 198, 56), "warna_aksen": (235, 240, 246),
+    },
+    "petani": {
+        "gaya_baju": "petani", "gaya_topi": "caping", "bawah": "celana",
+        "warna_baju": (88, 126, 76), "warna_celana": (64, 58, 48),
+        "warna_topi": (196, 162, 92), "warna_aksen": (168, 122, 66),
+    },
+    "nelayan": {
+        "gaya_baju": "kaos", "gaya_topi": "caping", "bawah": "celana",
+        "warna_baju": (52, 118, 142), "warna_celana": (48, 58, 72),
+        "warna_topi": (188, 154, 86), "warna_aksen": (228, 232, 238),
+    },
+    "adat": {
+        "gaya_baju": "baju_adat", "gaya_topi": "tanjak", "bawah": "sarung",
+        "warna_baju": (146, 44, 48), "warna_celana": (118, 34, 40),
+        "warna_topi": (128, 36, 40), "warna_aksen": (238, 192, 76),
+    },
+    "adat_perempuan": {
+        "gaya_baju": "baju_adat", "gaya_topi": "hijab", "bawah": "rok",
+        "warna_baju": (152, 52, 64), "warna_celana": (120, 38, 50),
+        "warna_topi": (224, 186, 88), "warna_aksen": (244, 204, 96),
+    },
+    "tetua": {
+        "gaya_baju": "kemeja", "gaya_topi": "peci", "bawah": "sarung",
+        "warna_baju": (232, 226, 212), "warna_celana": (58, 72, 66),
+        "warna_topi": (28, 28, 34), "warna_aksen": (212, 174, 78),
+    },
+    "umkm": {
+        "gaya_baju": "celemek", "gaya_topi": "hijab", "bawah": "rok",
+        "warna_baju": (212, 128, 62), "warna_celana": (64, 56, 52),
+        "warna_topi": (186, 98, 68), "warna_aksen": (244, 236, 220),
+    },
+    "warga": {
+        "gaya_baju": "kemeja", "gaya_topi": "rambut", "bawah": "celana",
+        "warna_baju": (78, 134, 168), "warna_celana": (52, 58, 68),
+        "warna_topi": (42, 36, 32), "warna_aksen": (234, 236, 240),
+    },
+    "wisatawan": {
+        "gaya_baju": "hoodie", "gaya_topi": "beanie", "bawah": "celana",
+        "warna_baju": (68, 148, 122), "warna_celana": (54, 62, 76),
+        "warna_topi": (198, 88, 64), "warna_aksen": (242, 236, 224),
+    },
+    "resmi": {
+        "gaya_baju": "kemeja", "gaya_topi": "peci", "bawah": "celana",
+        "warna_baju": (234, 238, 244), "warna_celana": (34, 40, 52),
+        "warna_topi": (28, 28, 34), "warna_aksen": (196, 158, 68),
+    },
+}
+
+
 def buat_orang_roblox(v, nama="pilot", pos=(0, 0.0, 0), rot=(0, 0, 0),
-                      warna_kulit=(244, 204, 152), warna_baju=(48, 118, 198),
-                      warna_celana=(44, 54, 72), warna_topi=(34, 46, 68),
-                      warna_aksen=(245, 196, 74), skala=1.0, topi=True,
-                      gaya_baju="jaket", postur=None, gaya_topi=None, gender="laki"):
-    """Karakter stylized mulus & menyatu (laki/perempuan, variasi postur, gaya baju, topi/beanie/rambut/hijab)."""
+                      warna_kulit=(244, 204, 152), warna_baju=None,
+                      warna_celana=None, warna_topi=None,
+                      warna_aksen=None, skala=1.0, topi=True,
+                      gaya_baju=None, postur=None, gaya_topi=None, gender="laki",
+                      konteks=None, bawah=None):
+    """Karakter stylized mulus & menyatu (laki/perempuan, preset `konteks`, variasi postur, gaya baju, bawahan, & penutup kepala)."""
     bag = []
     def add(n, mesh, col, **kw):
         v.tambah(n, mesh, col, **kw)
         bag.append(n)
 
     perempuan = str(gender).lower() in ("perempuan", "wanita", "cewek", "f", "female")
+    # Pilih preset dari `konteks` bila diberikan; otomatis adaptasi `adat` -> `adat_perempuan` untuk karakter perempuan
+    kunci_k = str(konteks).lower() if konteks else ""
+    if kunci_k == "adat" and perempuan:
+        kunci_k = "adat_perempuan"
+    preset = KONTEKS_PAKAIAN.get(kunci_k, {})
+
+    warna_baju = warna_baju if warna_baju is not None else preset.get("warna_baju", (48, 118, 198))
+    warna_celana = warna_celana if warna_celana is not None else preset.get("warna_celana", (44, 54, 72))
+    warna_topi = warna_topi if warna_topi is not None else preset.get("warna_topi", (34, 46, 68))
+    warna_aksen = warna_aksen if warna_aksen is not None else preset.get("warna_aksen", (245, 196, 74))
+    gaya_baju = gaya_baju if gaya_baju is not None else preset.get("gaya_baju", "jaket")
+    mode_bawah = bawah if bawah is not None else preset.get("bawah", "celana")
+    if gaya_topi is not None:
+        mode_kepala = gaya_topi
+    elif preset.get("gaya_topi") is not None:
+        mode_kepala = preset["gaya_topi"]
+    else:
+        mode_kepala = "topi" if topi else "rambut"
+
     postur_eff = postur or ("ramping" if perempuan else "standar")
     # Variasi proporsi postur tubuh (tidak monoton satu bentuk)
     post = {
@@ -215,7 +295,6 @@ def buat_orang_roblox(v, nama="pilot", pos=(0, 0.0, 0), rot=(0, 0, 0),
     }.get(postur_eff, (0.52, 0.48, 0.27, 0.325))
     bw, bh, bd, shx = post
     hw = max(0.38, bw - 0.095)
-    mode_kepala = gaya_topi if gaya_topi is not None else ("topi" if topi else "rambut")
 
     # Profil halus satu-kesatuan (bubut) agar tidak muncul garis outline bola-bola bertumpuk
     mesh_kaki = bubut([
@@ -243,10 +322,11 @@ def buat_orang_roblox(v, nama="pilot", pos=(0, 0.0, 0), rot=(0, 0, 0),
     add(nama, kotak_halus(0.001, 0.001, 0.001), warna_baju, pos=pos, rot=rot, skala=skala, kilap=0.0)
 
     # Kaki satu-kesatuan mulus + sepatu rapi (pivot di pinggul y=0.68)
+    warna_kaki = warna_kulit if mode_bawah in ("sarung", "rok") else warna_celana
     for side, sx in (("l", -0.108), ("r", 0.108)):
-        add(f"{nama}_kaki_{side}", kotak_halus(0.001, 0.001, 0.001), warna_celana,
+        add(f"{nama}_kaki_{side}", kotak_halus(0.001, 0.001, 0.001), warna_kaki,
             pos=(sx, 0.68, 0.0), induk=nama, kilap=0.0)
-        add(f"{nama}_kaki_m_{side}", mesh_kaki, warna_celana,
+        add(f"{nama}_kaki_m_{side}", mesh_kaki, warna_kaki,
             pos=(0.0, 0.0, 0.0), induk=f"{nama}_kaki_{side}", kilap=0.14)
         add(f"{nama}_sepatu_{side}", kotak_halus(0.19, 0.125, 0.27, r=0.05), (46, 54, 70),
             pos=(0.0, -0.60, 0.045), induk=f"{nama}_kaki_{side}", kilap=0.18)
@@ -254,15 +334,33 @@ def buat_orang_roblox(v, nama="pilot", pos=(0, 0.0, 0), rot=(0, 0, 0),
     # Pivot badan atas (bernapas & condong halus)
     add(f"{nama}_torso_piv", kotak_halus(0.001, 0.001, 0.001), warna_baju,
         pos=(0.0, 0.66, 0.0), induk=nama, kilap=0.0)
-    # Pinggang celana rapi seukuran lebar kedua kaki + sabuk & gesper tipis
-    add(f"{nama}_pinggul", kotak_halus(hw, 0.15, bd - 0.04, r=0.048), warna_celana,
-        pos=(0.0, 0.075, 0.0), induk=f"{nama}_torso_piv", kilap=0.14)
+    # Bawahan: celana panjang (default), sarung, atau rok panjang / kain songket
+    if mode_bawah == "sarung":
+        add(f"{nama}_sarung", bubut([
+            (0.001, -0.46), (0.245, -0.45), (0.252, -0.22),
+            (0.240, 0.02), (0.222, 0.14), (0.001, 0.15),
+        ], seg=24, halus=True), warna_celana,
+            pos=(0.0, 0.02, 0.0), induk=f"{nama}_torso_piv", kilap=0.12)
+        add(f"{nama}_sarung_strip", silinder(0.254, 0.055, seg=24), warna_aksen,
+            pos=(0.0, -0.34, 0.0), induk=f"{nama}_torso_piv", kilap=0.22)
+    elif mode_bawah == "rok":
+        add(f"{nama}_rok", bubut([
+            (0.001, -0.48), (0.295, -0.47), (0.268, -0.26),
+            (0.232, -0.02), (0.214, 0.14), (0.001, 0.15),
+        ], seg=24, halus=True), warna_celana,
+            pos=(0.0, 0.02, 0.0), induk=f"{nama}_torso_piv", kilap=0.12)
+        add(f"{nama}_rok_tepi", silinder(0.290, 0.042, seg=24), warna_aksen,
+            pos=(0.0, -0.40, 0.0), induk=f"{nama}_torso_piv", kilap=0.24)
+    else:
+        add(f"{nama}_pinggul", kotak_halus(hw, 0.15, bd - 0.04, r=0.048), warna_celana,
+            pos=(0.0, 0.075, 0.0), induk=f"{nama}_torso_piv", kilap=0.14)
+    # Sabuk & gesper tipis
     add(f"{nama}_sabuk", kotak_halus(hw + 0.015, 0.040, bd - 0.026, r=0.012), (30, 34, 42),
         pos=(0.0, 0.132, 0.0), induk=f"{nama}_torso_piv", kilap=0.22)
     add(f"{nama}_gesper", kotak_halus(0.062, 0.044, 0.020, r=0.007), warna_aksen,
         pos=(0.0, 0.132, (bd - 0.026) / 2 + 0.002), induk=f"{nama}_torso_piv", kilap=0.50)
 
-    # Variasi gaya baju: jaket / kaos / rompi / hoodie
+    # Variasi gaya baju: jaket / kaos / rompi / hoodie / kemeja / baju_adat / petani / celemek
     add(f"{nama}_badan", kotak_halus(bw, bh, bd, r=0.095), warna_baju,
         pos=(0.0, 0.375, 0.0), induk=f"{nama}_torso_piv", kilap=0.16)
     zf = bd / 2 + 0.002
@@ -289,6 +387,45 @@ def buat_orang_roblox(v, nama="pilot", pos=(0, 0.0, 0), rot=(0, 0, 0),
         for sx in (-0.06, 0.06):
             add(f"{nama}_tali_{'l' if sx < 0 else 'r'}", kotak_halus(0.018, 0.13, 0.016, r=0.007), (238, 240, 246),
                 pos=(sx, 0.48, zf + 0.004), induk=f"{nama}_torso_piv", kilap=0.15)
+    elif gaya_baju == "kemeja":
+        add(f"{nama}_kerah_k", silinder(0.125, 0.052, seg=20), tuple(min(255, c + 14) for c in warna_baju),
+            pos=(0.0, 0.375 + bh / 2 - 0.008, 0.0), induk=f"{nama}_torso_piv", kilap=0.16)
+        add(f"{nama}_plaket", kotak_halus(0.036, bh * 0.78, 0.022, r=0.008), tuple(max(0, c - 22) for c in warna_baju),
+            pos=(0.0, 0.375, zf), induk=f"{nama}_torso_piv", kilap=0.14)
+        for ky in (0.48, 0.39, 0.30):
+            add(f"{nama}_kancing_{int(ky * 100)}", bola(0.013, seg=10), warna_aksen,
+                pos=(0.0, ky, zf + 0.014), induk=f"{nama}_torso_piv", kilap=0.35)
+        add(f"{nama}_saku_dada", kotak_halus(0.105, 0.088, 0.022, r=0.008),
+            tuple(max(0, c - 18) for c in warna_baju),
+            pos=(bw * 0.24, 0.43, zf + 0.004), induk=f"{nama}_torso_piv", kilap=0.14)
+    elif gaya_baju == "baju_adat":
+        # Tunik / baju kurung Melayu + selempang emas diagonal
+        add(f"{nama}_tunik_bawah", kotak_halus(bw + 0.03, 0.16, bd + 0.02, r=0.065), warna_baju,
+            pos=(0.0, 0.16, 0.0), induk=f"{nama}_torso_piv", kilap=0.16)
+        add(f"{nama}_kerah_adat", silinder(0.132, 0.048, seg=20), warna_aksen,
+            pos=(0.0, 0.375 + bh / 2 - 0.008, 0.0), induk=f"{nama}_torso_piv", kilap=0.36)
+        add(f"{nama}_selempang", kotak_halus(0.085, bh * 0.96, 0.024, r=0.010), warna_aksen,
+            pos=(0.0, 0.375, zf + 0.008), rot=(0, 0, -28), induk=f"{nama}_torso_piv", kilap=0.40)
+        add(f"{nama}_lis_bawah", kotak_halus(bw + 0.038, 0.034, bd + 0.028, r=0.012), warna_aksen,
+            pos=(0.0, 0.11, 0.0), induk=f"{nama}_torso_piv", kilap=0.36)
+    elif gaya_baju == "petani":
+        # Kemeja kerja lapangan + ikat pinggang kain
+        add(f"{nama}_kerah_p", silinder(0.125, 0.046, seg=20), tuple(max(0, c - 20) for c in warna_baju),
+            pos=(0.0, 0.375 + bh / 2 - 0.01, 0.0), induk=f"{nama}_torso_piv", kilap=0.12)
+        add(f"{nama}_ikat_kain", kotak_halus(bw + 0.024, 0.062, bd + 0.022, r=0.018), warna_aksen,
+            pos=(0.0, 0.21, 0.0), induk=f"{nama}_torso_piv", kilap=0.12)
+        add(f"{nama}_plaket_p", kotak_halus(0.030, bh * 0.62, 0.020, r=0.008), tuple(max(0, c - 28) for c in warna_baju),
+            pos=(0.0, 0.40, zf), induk=f"{nama}_torso_piv", kilap=0.12)
+    elif gaya_baju == "celemek":
+        # Baju UMKM / dapur kuliner + celemek depan rapi
+        add(f"{nama}_celemek", kotak_halus(bw * 0.72, bh * 0.84, 0.028, r=0.014), warna_aksen,
+            pos=(0.0, 0.32, zf + 0.006), induk=f"{nama}_torso_piv", kilap=0.14)
+        add(f"{nama}_saku_cem", kotak_halus(bw * 0.44, 0.11, 0.026, r=0.010),
+            tuple(max(0, c - 20) for c in warna_aksen),
+            pos=(0.0, 0.27, zf + 0.022), induk=f"{nama}_torso_piv", kilap=0.12)
+        for sx in (-bw * 0.22, bw * 0.22):
+            add(f"{nama}_tali_cem_{'l' if sx < 0 else 'r'}", kotak_halus(0.026, 0.14, 0.022, r=0.008), warna_aksen,
+                pos=(sx, 0.54, zf + 0.004), induk=f"{nama}_torso_piv", kilap=0.14)
 
     # Lengan satu-kesatuan mulus (tanpa bola bahu/siku/tangan terpisah)
     for side, sx in (("l", -shx), ("r", shx)):
@@ -330,7 +467,7 @@ def buat_orang_roblox(v, nama="pilot", pos=(0, 0.0, 0), rot=(0, 0, 0),
                 pos=(sx * 1.12, -0.038, 0.178), rot=(90, 0, 0),
                 induk=f"{nama}_kepala_piv", kilap=0.08)
 
-    # Variasi kepala: topi baseball / beanie rajut / hijab / rambut rapi (laki & perempuan)
+    # Variasi kepala: topi / beanie / hijab / peci / caping / tanjak / helm / rambut
     if mode_kepala == "topi":
         add(f"{nama}_topi_kubah", mesh_topi, warna_topi,
             pos=(0.0, 0.04, -0.005), induk=f"{nama}_kepala_piv", kilap=0.16)
@@ -355,6 +492,36 @@ def buat_orang_roblox(v, nama="pilot", pos=(0, 0.0, 0), rot=(0, 0, 0),
             pos=(0.0, 0.02, -0.014), induk=f"{nama}_kepala_piv", kilap=0.12)
         add(f"{nama}_hijab_leher", kotak_halus(0.46, 0.22, 0.28, r=0.09), warna_topi,
             pos=(0.0, -0.15, -0.015), induk=f"{nama}_kepala_piv", kilap=0.12)
+    elif mode_kepala == "peci":
+        add(f"{nama}_peci", silinder(0.212, 0.155, seg=24), warna_topi,
+            pos=(0.0, 0.175, -0.004), induk=f"{nama}_kepala_piv", kilap=0.14)
+        add(f"{nama}_peci_tutup", silinder(0.204, 0.028, seg=24), warna_topi,
+            pos=(0.0, 0.248, -0.004), induk=f"{nama}_kepala_piv", kilap=0.12)
+        add(f"{nama}_peci_lis", silinder(0.216, 0.020, seg=24), warna_aksen,
+            pos=(0.0, 0.115, -0.004), induk=f"{nama}_kepala_piv", kilap=0.32)
+    elif mode_kepala == "caping":
+        mesh_caping = bubut([
+            (0.001, 0.22), (0.14, 0.15), (0.30, 0.07), (0.43, 0.01),
+            (0.41, 0.00), (0.20, 0.09), (0.001, 0.15),
+        ], seg=28, halus=True)
+        add(f"{nama}_caping", mesh_caping, warna_topi,
+            pos=(0.0, 0.115, 0.0), induk=f"{nama}_kepala_piv", kilap=0.10)
+        add(f"{nama}_caping_lingkar", silinder(0.215, 0.026, seg=24), warna_aksen,
+            pos=(0.0, 0.115, 0.0), induk=f"{nama}_kepala_piv", kilap=0.12)
+    elif mode_kepala == "tanjak":
+        add(f"{nama}_tanjak_lilit", silinder(0.220, 0.11, seg=24), warna_topi,
+            pos=(0.0, 0.145, -0.004), induk=f"{nama}_kepala_piv", kilap=0.18)
+        add(f"{nama}_tanjak_lipat", kotak_halus(0.26, 0.15, 0.08, r=0.024), warna_topi,
+            pos=(0.02, 0.23, 0.115), rot=(-18, 8, -14), induk=f"{nama}_kepala_piv", kilap=0.18)
+        add(f"{nama}_tanjak_pin", kotak_halus(0.075, 0.030, 0.024, r=0.010), warna_aksen,
+            pos=(0.0, 0.165, 0.214), induk=f"{nama}_kepala_piv", kilap=0.45)
+    elif mode_kepala == "helm":
+        add(f"{nama}_helm_kubah", mesh_beanie, warna_topi,
+            pos=(0.0, 0.055, -0.004), induk=f"{nama}_kepala_piv", kilap=0.42)
+        add(f"{nama}_helm_tepi", silinder(0.258, 0.026, seg=26), warna_topi,
+            pos=(0.0, 0.095, 0.018), induk=f"{nama}_kepala_piv", kilap=0.40)
+        add(f"{nama}_helm_puncak", kotak_halus(0.055, 0.045, 0.28, r=0.016), warna_aksen,
+            pos=(0.0, 0.295, -0.004), induk=f"{nama}_kepala_piv", kilap=0.45)
     else:
         add(f"{nama}_rambut", mesh_topi, (38, 32, 30),
             pos=(0.0, 0.05, -0.012), induk=f"{nama}_kepala_piv", kilap=0.18)
