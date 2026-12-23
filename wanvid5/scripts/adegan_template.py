@@ -1,12 +1,12 @@
-"""Template ringkas adegan wanvid4 — portabel, preset kamera, rotor blur, mode --draft, multi-lokasi, outro WanDrone."""
+"""Template ringkas adegan wanvid5 — portabel, preset kamera, rotor blur, mode --draft, multi-lokasi, outro WanDrone."""
 import os, sys, math
 import numpy as np
 
-# Deteksi otomatis folder scripts wanvid4 (Antigravity, Claude Code, atau WANVID4_DIR)
+# Deteksi otomatis folder scripts wanvid5 (Antigravity, Claude Code, atau WANVID5_DIR)
 _CANDS = [
-    os.environ.get("WANVID4_DIR", ""),
-    os.path.expanduser("~/.gemini/config/skills/wanvid4/scripts"),
-    os.path.expanduser("~/.claude/skills/wanvid4/scripts"),
+    os.environ.get("WANVID5_DIR", ""),
+    os.path.expanduser("~/.gemini/config/skills/wanvid5/scripts"),
+    os.path.expanduser("~/.claude/skills/wanvid5/scripts"),
 ]
 _SK_DIR = next((p for p in _CANDS if p and os.path.isdir(p)), "")
 if _SK_DIR and _SK_DIR not in sys.path:

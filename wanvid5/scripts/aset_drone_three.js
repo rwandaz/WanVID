@@ -16,10 +16,13 @@
 import * as THREE from 'three';
 
 export const ARM_SPECS = {
-  fl: { piv: [-0.42, 0.04, 0.44], len: 1.12, angOpen: 30, angFold: -90, rxFold: 0, yFold: 0.04, xFold: -0.42, leg: true },
-  fr: { piv: [0.42, 0.04, 0.44], len: 1.12, angOpen: -30, angFold: 90, rxFold: 0, yFold: 0.04, xFold: 0.42, leg: true },
-  rl: { piv: [-0.42, -0.06, -0.44], len: 1.06, angOpen: -34, angFold: 90, rxFold: 180, yFold: -0.10, xFold: -0.40, leg: false },
-  rr: { piv: [0.42, -0.06, -0.44], len: 1.06, angOpen: 34, angFold: -90, rxFold: -180, yFold: -0.10, xFold: 0.40, leg: false },
+  // Tiga aturan lipat standar (Three.js right-handed +Y up, Euler 'YXZ'):
+  //  - fl/fr (depan): engsel dilipat ke BELAKANG sejajar bodi (motor tetap menghadap ATAS)
+  //  - rl/rr (belakang): diputar ke DEPAN + twist rx=±180° sehingga motor menghadap BAWAH
+  fl: { piv: [-0.42, 0.04, 0.44], len: 1.12, angOpen: 30, angFold: -90, rxFold: 0, yFold: 0.07, xFold: -0.58, zFold: 0.48, leg: true },
+  fr: { piv: [0.42, 0.04, 0.44], len: 1.12, angOpen: -30, angFold: 90, rxFold: 0, yFold: 0.07, xFold: 0.58, zFold: 0.48, leg: true },
+  rl: { piv: [-0.42, -0.05, -0.44], len: 1.06, angOpen: -32, angFold: 90, rxFold: 180, yFold: -0.05, xFold: -0.58, zFold: -0.48, leg: false },
+  rr: { piv: [0.42, -0.05, -0.44], len: 1.06, angOpen: 32, angFold: -90, rxFold: -180, yFold: -0.05, xFold: 0.58, zFold: -0.48, leg: false },
 };
 
 const DEG = Math.PI / 180;
@@ -350,6 +353,7 @@ export function buildDroneLipat(scale = 1.0) {
     navMats[tag] = navMat;
 
     const pivGrp = new THREE.Group();
+    pivGrp.rotation.order = 'YXZ';
     pivGrp.position.set(...sp.piv);
     pivGrp.rotation.y = sp.angOpen * DEG;
 
@@ -407,10 +411,10 @@ export function buildDroneLipat(scale = 1.0) {
     blurs[tag] = blurGrp;
 
     if (sp.leg) {
-      const foot = kapsulMesh(0.046, 0.34, bellyMat);
-      foot.position.set(sign * L * 0.96, -0.22, 0);
-      const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.056, 0.036, 14), darkMat);
-      pad.position.set(sign * L * 0.96, -0.40, 0);
+      const foot = kapsulMesh(0.046, 0.38, bellyMat);
+      foot.position.set(sign * L * 0.96, -0.25, 0);
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.058, 0.036, 14), darkMat);
+      pad.position.set(sign * L * 0.96, -0.45, 0);
       pivGrp.add(foot, pad);
     }
 
@@ -418,52 +422,53 @@ export function buildDroneLipat(scale = 1.0) {
     pivots[tag] = pivGrp;
   }
 
-  // 5. Gimbal CNC 3-axis 1-kamera presisi (plat damper 4 bola karet + optik multi-layer)
+  // 5. Gimbal CNC 3-axis 1-kamera presisi (aman di atas tapak kaki pendaratan, tidak menembus meja!)
   const gimbalGrp = new THREE.Group();
-  gimbalGrp.position.set(0, -0.14, 0.72);
+  gimbalGrp.position.set(0, -0.07, 0.72);
   const damperPlate = kotakHalus(0.28, 0.025, 0.26, 0.012, darkMat);
   gimbalGrp.add(damperPlate);
   for (const dx of [-0.10, 0.10]) {
     for (const dz of [-0.09, 0.09]) {
-      const rubber = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 10), motorMat);
-      rubber.position.set(dx, -0.025, dz);
+      const rubber = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), motorMat);
+      rubber.position.set(dx, -0.022, dz);
       gimbalGrp.add(rubber);
     }
   }
-  const yawMotor = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.068, 24), motorMat);
-  yawMotor.position.set(0, -0.058, 0);
-  const yawGold = cincinMesh(0.096, 0.070, 0.016, 24, goldMat);
-  yawGold.position.set(0, -0.044, 0);
-  const armY = kotakHalus(0.22, 0.044, 0.075, 0.016, darkMat);
-  armY.position.set(0.10, -0.072, -0.02);
-  const armD = kotakHalus(0.048, 0.19, 0.072, 0.016, darkMat);
-  armD.position.set(0.195, -0.16, -0.02);
-  const rollMtr = new THREE.Mesh(new THREE.CylinderGeometry(0.070, 0.070, 0.060, 20), motorMat);
-  rollMtr.rotation.x = Math.PI / 2; rollMtr.position.set(0, -0.225, -0.115);
-  const pitchMtr = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.056, 20), motorMat);
-  pitchMtr.rotation.z = Math.PI / 2; pitchMtr.position.set(0.19, -0.225, 0.07);
-  const pitchSilver = cincinMesh(0.068, 0.048, 0.012, 20, silverMat);
-  pitchSilver.rotation.z = Math.PI / 2; pitchSilver.position.set(0.22, -0.225, 0.07);
+  const yawMotor = new THREE.Mesh(new THREE.CylinderGeometry(0.084, 0.084, 0.060, 24), motorMat);
+  yawMotor.position.set(0, -0.052, 0);
+  const yawGold = cincinMesh(0.092, 0.068, 0.014, 24, goldMat);
+  yawGold.position.set(0, -0.040, 0);
+  const armY = kotakHalus(0.21, 0.040, 0.072, 0.015, darkMat);
+  armY.position.set(0.10, -0.066, -0.02);
+  const armD = kotakHalus(0.046, 0.16, 0.068, 0.015, darkMat);
+  armD.position.set(0.19, -0.135, -0.02);
+  const rollMtr = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.066, 0.056, 20), motorMat);
+  rollMtr.rotation.x = Math.PI / 2; rollMtr.position.set(0, -0.185, -0.11);
+  const pitchMtr = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.064, 0.052, 20), motorMat);
+  pitchMtr.rotation.z = Math.PI / 2; pitchMtr.position.set(0.185, -0.185, 0.07);
+  const pitchSilver = cincinMesh(0.064, 0.046, 0.012, 20, silverMat);
+  pitchSilver.rotation.z = Math.PI / 2; pitchSilver.position.set(0.214, -0.185, 0.07);
 
   // Housing kamera + barrel lensa multi-layer + glint
-  const kamera = kotakHalus(0.32, 0.25, 0.26, 0.064, camBodyMat);
-  kamera.position.set(0, -0.225, 0.08);
-  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.116, 0.122, 0.095, 28), motorMat);
-  barrel.rotation.x = Math.PI / 2; barrel.position.set(0, -0.225, 0.232);
-  const ringLensa = cincinMesh(0.118, 0.096, 0.018, 28, goldMat);
-  ringLensa.rotation.x = Math.PI / 2; ringLensa.position.set(0, -0.225, 0.282);
-  const kacaLensa = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.024, 28), lensGlassMat);
-  kacaLensa.rotation.x = Math.PI / 2; kacaLensa.position.set(0, -0.225, 0.286);
-  const pupil = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.018, 20), pupilMat);
-  pupil.rotation.x = Math.PI / 2; pupil.position.set(0, -0.225, 0.295);
-  const specDot = new THREE.Mesh(new THREE.CircleGeometry(0.018, 12), new THREE.MeshBasicMaterial({ color: '#e0f2fe' }));
-  specDot.position.set(-0.026, -0.198, 0.308);
+  const kamera = kotakHalus(0.30, 0.22, 0.25, 0.060, camBodyMat);
+  kamera.position.set(0, -0.185, 0.08);
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.106, 0.112, 0.090, 28), motorMat);
+  barrel.rotation.x = Math.PI / 2; barrel.position.set(0, -0.185, 0.225);
+  const ringLensa = cincinMesh(0.108, 0.088, 0.016, 28, goldMat);
+  ringLensa.rotation.x = Math.PI / 2; ringLensa.position.set(0, -0.185, 0.272);
+  const kacaLensa = new THREE.Mesh(new THREE.CylinderGeometry(0.080, 0.080, 0.022, 28), lensGlassMat);
+  kacaLensa.rotation.x = Math.PI / 2; kacaLensa.position.set(0, -0.185, 0.276);
+  const pupil = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.016, 20), pupilMat);
+  pupil.rotation.x = Math.PI / 2; pupil.position.set(0, -0.185, 0.285);
+  const specDot = new THREE.Mesh(new THREE.CircleGeometry(0.016, 12), new THREE.MeshBasicMaterial({ color: '#e0f2fe' }));
+  specDot.position.set(-0.024, -0.160, 0.296);
   gimbalGrp.add(yawMotor, yawGold, armY, armD, rollMtr, pitchMtr, pitchSilver, kamera, barrel, ringLensa, kacaLensa, pupil, specDot);
   g.add(gimbalGrp);
 
-  // 6. Tutup gimbal kubah polikarbonat pas di kamera
+  // 6. Tutup gimbal kubah polikarbonat pas di kamera (bawahnya tetap di atas tapak kaki)
   const gimbalCover = buildTutupGimbal();
-  gimbalCover.position.set(0, -0.35, 0.80);
+  gimbalCover.position.set(0, -0.255, 0.80);
+  gimbalCover.scale.setScalar(0.84);
   gimbalCover.visible = false;
   g.add(gimbalCover);
 
@@ -551,10 +556,11 @@ export function buildSmartController(scale = 1.0) {
   const led = kotakHalus(0.24, 0.028, 0.028, 0.01, ledMat); led.position.set(0, 0.128, -0.37);
   g.add(rth, sw, pow, led);
 
+  // 2 antena pipih mengarah KE ATAS (bukan menembus ke bawah meja!)
   for (const sx of [-0.32, 0.32]) {
-    const ant = kotakHalus(0.115, 0.044, 0.46, 0.016, darkMat);
-    ant.position.set(sx, 0.06, -0.66);
-    ant.rotation.x = 26 * DEG;
+    const ant = kotakHalus(0.115, 0.044, 0.44, 0.016, darkMat);
+    ant.position.set(sx, 0.14, -0.68);
+    ant.rotation.x = -26 * DEG;
     g.add(ant);
   }
 
@@ -608,18 +614,21 @@ export function poseDroneLipat(drone, { t = 0, kTotal = 1.0, mode = 'buka', spin
     const [px, py, pz] = sp.piv;
     const xx = sp.xFold + (px - sp.xFold) * k;
     const yy = sp.yFold + (py - sp.yFold) * k;
+    const zz = (sp.zFold ?? pz) + (pz - (sp.zFold ?? pz)) * k;
     const ry = sp.angFold + (sp.angOpen - sp.angFold) * k;
     const rx = sp.rxFold * (1.0 - k);
 
     const piv = ud.pivots[tag];
-    piv.position.set(xx, yy, pz);
+    piv.rotation.order = 'YXZ';
+    piv.position.set(xx, yy, zz);
     piv.rotation.set(rx * DEG, ry * DEG, 0);
 
+    // Lipat bilah baling-baling rapat sejajar lengan
     const foldB = 1.0 - k;
     const arahIn = sign > 0 ? -1 : 1;
-    ud.bladesA[tag].position.set(arahIn * 0.33 * foldB + 0.33 * k, 0, 0.055 * foldB);
+    ud.bladesA[tag].position.set(arahIn * 0.28 * foldB + 0.33 * k, 0, 0.045 * foldB);
     ud.bladesA[tag].rotation.set(0, (sign > 0 ? 180 * foldB : 0) * DEG, 0);
-    ud.bladesB[tag].position.set(arahIn * 0.33 * foldB - 0.33 * k, 0, -0.055 * foldB);
+    ud.bladesB[tag].position.set(arahIn * 0.28 * foldB - 0.33 * k, 0, -0.045 * foldB);
     ud.bladesB[tag].rotation.set(0, (sign < 0 ? 180 * foldB : 0) * DEG, 0);
 
     const prop = ud.props[tag];
