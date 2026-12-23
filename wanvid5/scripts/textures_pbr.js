@@ -243,6 +243,147 @@ export function createContactShadowTexture(THREE) {
   return tex;
 }
 
+export function createWaterRippleMaps(THREE, repeat = [4, 4], seed = 404) {
+  const size = 256;
+  const rng = createDeterministicRng(seed);
+  const alb = makeCanvas(size);
+  const bump = makeCanvas(size);
+  const rough = makeCanvas(size);
+  alb.ctx.fillStyle = "#24749c";
+  alb.ctx.fillRect(0, 0, size, size);
+  bump.ctx.fillStyle = "#808080";
+  bump.ctx.fillRect(0, 0, size, size);
+  rough.ctx.fillStyle = "#262626";
+  rough.ctx.fillRect(0, 0, size, size);
+
+  for (let i = 0; i < 64; i++) {
+    const x = rng() * size;
+    const y = rng() * size;
+    const w = 24 + rng() * 58;
+    const h = 3 + rng() * 6;
+    alb.ctx.fillStyle = rng() > 0.35 ? "rgba(180,228,248,0.14)" : "rgba(12,52,78,0.18)";
+    alb.ctx.beginPath();
+    alb.ctx.ellipse(x, y, w * 0.5, h * 0.5, 0, 0, Math.PI * 2);
+    alb.ctx.fill();
+    bump.ctx.fillStyle = rng() > 0.5 ? "rgba(215,215,215,0.42)" : "rgba(45,45,45,0.38)";
+    bump.ctx.beginPath();
+    bump.ctx.ellipse(x, y, w * 0.5, h * 0.5, 0, 0, Math.PI * 2);
+    bump.ctx.fill();
+  }
+  return {
+    map: finalizeTex(THREE, alb.c, repeat, true),
+    bumpMap: finalizeTex(THREE, bump.c, repeat, false),
+    roughnessMap: finalizeTex(THREE, rough.c, repeat, false),
+  };
+}
+
+export function createWovenBambooMaps(THREE, baseHex = "#c79f59", repeat = [3, 3], seed = 512) {
+  const size = 256;
+  const rng = createDeterministicRng(seed);
+  const alb = makeCanvas(size);
+  const bump = makeCanvas(size);
+  alb.ctx.fillStyle = baseHex;
+  alb.ctx.fillRect(0, 0, size, size);
+  bump.ctx.fillStyle = "#808080";
+  bump.ctx.fillRect(0, 0, size, size);
+
+  const step = 16;
+  for (let y = 0; y < size; y += step) {
+    for (let x = 0; x < size; x += step) {
+      const over = ((x / step) + (y / step)) % 2 === 0;
+      const shade = Math.round((rng() - 0.5) * 18);
+      alb.ctx.fillStyle = over ? `rgba(255,235,190,${0.18 + Math.abs(shade) / 255})` : "rgba(85,54,18,0.24)";
+      alb.ctx.fillRect(x + 1, y + 1, step - 2, step - 2);
+      alb.ctx.strokeStyle = "rgba(62,38,14,0.42)";
+      alb.ctx.strokeRect(x, y, step, step);
+      bump.ctx.fillStyle = over ? "#d4d4d4" : "#565656";
+      bump.ctx.fillRect(x + 1, y + 1, step - 2, step - 2);
+    }
+  }
+  return {
+    map: finalizeTex(THREE, alb.c, repeat, true),
+    bumpMap: finalizeTex(THREE, bump.c, repeat, false),
+  };
+}
+
+export function createRoofTileMaps(THREE, baseHex = "#8a422c", repeat = [3, 3], seed = 618) {
+  const size = 256;
+  const rng = createDeterministicRng(seed);
+  const alb = makeCanvas(size);
+  const bump = makeCanvas(size);
+  alb.ctx.fillStyle = baseHex;
+  alb.ctx.fillRect(0, 0, size, size);
+  bump.ctx.fillStyle = "#707070";
+  bump.ctx.fillRect(0, 0, size, size);
+
+  const rows = 8;
+  const cols = 8;
+  const rh = size / rows;
+  const cw = size / cols;
+  for (let r = 0; r < rows; r++) {
+    const off = (r % 2) * (cw * 0.5);
+    for (let c = -1; c <= cols; c++) {
+      const x = c * cw + off;
+      const y = r * rh;
+      const delta = Math.round((rng() - 0.5) * 26);
+      alb.ctx.fillStyle = `rgba(${delta > 0 ? 255 : 0},${delta > 0 ? 210 : 0},${delta > 0 ? 180 : 0},${Math.abs(delta) / 220})`;
+      alb.ctx.fillRect(x + 1, y + 1, cw - 2, rh - 2);
+      alb.ctx.fillStyle = "rgba(30,12,8,0.48)";
+      alb.ctx.fillRect(x, y + rh - 3, cw, 3);
+      bump.ctx.fillStyle = "#c8c8c8";
+      bump.ctx.fillRect(x + 1, y + 1, cw - 2, rh - 4);
+      bump.ctx.fillStyle = "#242424";
+      bump.ctx.fillRect(x, y + rh - 3, cw, 3);
+    }
+  }
+  return {
+    map: finalizeTex(THREE, alb.c, repeat, true),
+    bumpMap: finalizeTex(THREE, bump.c, repeat, false),
+  };
+}
+
+export function createMudSawahMaps(THREE, repeat = [4, 4], seed = 719) {
+  const size = 256;
+  const rng = createDeterministicRng(seed);
+  const alb = makeCanvas(size);
+  const bump = makeCanvas(size);
+  const rough = makeCanvas(size);
+  alb.ctx.fillStyle = "#5c4630";
+  alb.ctx.fillRect(0, 0, size, size);
+  bump.ctx.fillStyle = "#808080";
+  bump.ctx.fillRect(0, 0, size, size);
+  rough.ctx.fillStyle = "#7a7a7a";
+  rough.ctx.fillRect(0, 0, size, size);
+
+  for (let i = 0; i < 1800; i++) {
+    const x = rng() * size;
+    const y = rng() * size;
+    const r = 1.5 + rng() * 6.5;
+    const wet = rng() > 0.72;
+    alb.ctx.fillStyle = wet ? "rgba(38,28,18,0.22)" : "rgba(122,94,64,0.16)";
+    alb.ctx.beginPath();
+    alb.ctx.arc(x, y, r, 0, Math.PI * 2);
+    alb.ctx.fill();
+    bump.ctx.fillStyle = wet ? "#4a4a4a" : "#b0b0b0";
+    bump.ctx.globalAlpha = 0.25;
+    bump.ctx.beginPath();
+    bump.ctx.arc(x, y, r, 0, Math.PI * 2);
+    bump.ctx.fill();
+    rough.ctx.fillStyle = wet ? "#2e2e2e" : "#c4c4c4";
+    rough.ctx.globalAlpha = 0.35;
+    rough.ctx.beginPath();
+    rough.ctx.arc(x, y, r, 0, Math.PI * 2);
+    rough.ctx.fill();
+  }
+  bump.ctx.globalAlpha = 1;
+  rough.ctx.globalAlpha = 1;
+  return {
+    map: finalizeTex(THREE, alb.c, repeat, true),
+    bumpMap: finalizeTex(THREE, bump.c, repeat, false),
+    roughnessMap: finalizeTex(THREE, rough.c, repeat, false),
+  };
+}
+
 export function createPBRMaterialLibrary(THREE) {
   const carbon = createCarbonFiberMaps(THREE, [2, 2]);
   const metal = createBrushedMetalMaps(THREE, "#8d99ae", [1, 1], 42);
